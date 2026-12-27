@@ -21,7 +21,7 @@ test('only desktop Home, chronological and default feeds are in scope',()=>{
 test('settings use an allowlist and clamp width',()=>{
   const input={width:320,density:'dense',theme:'dark',media:0,manual:false,comments:'yes',videoQuality:'auto',extra:1};
   const result=helpers.preferences(input);
-  assert.deepEqual({...result},{enabled:true,layout:true,filters:true,virtual:true,background:true,debug:false,
+  assert.deepEqual({...result},{enabled:true,layout:true,filters:true,virtual:true,background:true,telemetry:true,debug:false,
     media:true,manual:false,comments:true,width:500,density:'normal',theme:'dark',videoQuality:'auto'});
   assert.equal(helpers.preferences({width:1200}).width,900);
   assert.equal(helpers.preferences(null).width,680);

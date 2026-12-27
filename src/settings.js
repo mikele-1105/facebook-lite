@@ -74,9 +74,9 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     debug.append(readings, button('read-stats', 'Cập nhật số liệu', updateStats));
     function updateStats() {
       if (!current.debug || !dialog.open) return;
-      const { posts, rendered, hidden, errors } = stats();
+      const { posts, rendered, hidden, blocked, errors } = stats();
       const summary = element('p', posts + ' bài · ' + rendered + ' đang hiển thị · ' + hidden + ' đã ẩn');
-      readings.replaceChildren(summary);
+      readings.replaceChildren(summary,element('p','Đã chặn '+blocked+' beacon đo thời gian trong lần tải trang này.'));
       if (errors.length) readings.append(element('p', 'Đã tắt do lỗi (' + errors.join(', ') + ')'));
     }
 
@@ -133,6 +133,7 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     toggle('comments', 'Thu gọn bình luận');
     toggle('manual', 'Làm mới thủ công');
     toggle('background', 'Giảm hoạt động khi chạy nền');
+    toggle('telemetry', 'Chặn beacon đo thời gian trang');
     toggle('debug', 'Chẩn đoán hiệu năng');
     content.append(debug);
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Facebook Lite
 // @namespace    local.facebook-lite
-// @version      0.1.2
+// @version      0.1.3
 // @description  Bảng tin Facebook một cột, giữ Messenger và các nút tương tác gốc.
 // @updateURL    https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
 // @downloadURL  https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
@@ -96,9 +96,9 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     debug.append(readings, button('read-stats', 'Cập nhật số liệu', updateStats));
     function updateStats() {
       if (!current.debug || !dialog.open) return;
-      const { posts, rendered, hidden, errors } = stats();
+      const { posts, rendered, hidden, blocked, errors } = stats();
       const summary = element('p', posts + ' bài · ' + rendered + ' đang hiển thị · ' + hidden + ' đã ẩn');
-      readings.replaceChildren(summary);
+      readings.replaceChildren(summary,element('p','Đã chặn '+blocked+' beacon đo thời gian trong lần tải trang này.'));
       if (errors.length) readings.append(element('p', 'Đã tắt do lỗi (' + errors.join(', ') + ')'));
     }
 
@@ -155,6 +155,7 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     toggle('comments', 'Thu gọn bình luận');
     toggle('manual', 'Làm mới thủ công');
     toggle('background', 'Giảm hoạt động khi chạy nền');
+    toggle('telemetry', 'Chặn beacon đo thời gian trang');
     toggle('debug', 'Chẩn đoán hiệu năng');
     content.append(debug);
 
@@ -186,7 +187,7 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
 
 const defaults = Object.freeze({
   enabled:true, layout:true, filters:true, virtual:true, media:true, background:true,
-  manual:true, comments:true, debug:false, width:680, density:'normal', theme:'system', videoQuality:'720'
+  manual:true, comments:true, telemetry:true, debug:false, width:680, density:'normal', theme:'system', videoQuality:'720'
 });
 const storageKey = 'facebook-lite-settings-v1';
 const options = { density:['compact','normal','comfortable'], theme:['system','light','dark'],
@@ -297,6 +298,57 @@ function decorateLayout(main, prefs) {
     main.removeAttribute('data-fbl-density');
     main.style.removeProperty('--fbl-width');
   };
+}
+
+// Facebook's page timing sender binds sendBeacon while the HTML is still loading.
+// Check the marker's presence only. Never read its contents or the beacon payload.
+function timingBeaconFilter() {
+  let restore;
+  let blocked = 0;
+
+  function matches(target, body) {
+    if (!prefs.enabled || !prefs.telemetry || typeof target !== 'string' ||
+        !(body instanceof Blob) || body.type !== 'application/x-www-form-urlencoded') return false;
+    const endpoint = new URL(target, document.baseURI);
+    return endpoint.origin === location.origin && endpoint.pathname === '/ajax/qm/' &&
+      !endpoint.username && !endpoint.password && onFeed(new URL(location.href)) &&
+      !!document.getElementById('__eqmc') && !document.querySelector('input[type=password]');
+  }
+
+  function sync(home) {
+    if (!home || !prefs.enabled || !prefs.telemetry) {
+      restore?.();
+      restore = null;
+      return;
+    }
+    if (restore) return;
+    const send = navigator.sendBeacon;
+    const previous = Object.getOwnPropertyDescriptor(navigator, 'sendBeacon');
+    if (typeof send !== 'function' || (previous && (!previous.configurable || !('value' in previous)))) return;
+    function sendBeacon(target, body) {
+      try {
+        if (this === navigator && matches(target,body)) {
+          blocked++;
+          return true;
+        }
+      } catch {
+        // Preserve native argument validation and behavior for unknown calls.
+      }
+      return Reflect.apply(send,this,arguments);
+    }
+    try {
+      Object.defineProperty(navigator,'sendBeacon',{
+        configurable:true, writable:true, enumerable:previous?.enumerable ?? false, value:sendBeacon
+      });
+    } catch { return; }
+    restore = () => {
+      const installed = Object.getOwnPropertyDescriptor(navigator,'sendBeacon');
+      if (installed?.value !== sendBeacon || !installed.configurable) return;
+      if (previous) Reflect.defineProperty(navigator,'sendBeacon',previous);
+      else Reflect.deleteProperty(navigator,'sendBeacon');
+    };
+  }
+  return {sync, count:()=>blocked};
 }
 
 function mediaModule(feed, prefs, run = (_,task)=>task()) {
@@ -576,6 +628,7 @@ function renderedRow(row) {
 
 let prefs = preferences();
 try { prefs = preferences(JSON.parse(localStorage.getItem(storageKey))); } catch {}
+const telemetry = timingBeaconFilter();
 let current, url = '', scheduled = false, waitingForDetail = false;
 const mainSelector = 'main,[role="main"]';
 
@@ -613,7 +666,7 @@ function activate(main) {
       if (row.hasAttribute('data-fbl-hidden') || pending.has(row)) hidden++;
       else if (renderedRow(row)) rendered++;
     }
-    return { posts:rows.size, hidden, rendered, errors:[...errors] };
+    return { posts:rows.size, hidden, rendered, blocked:telemetry.count(), errors:[...errors] };
   }
   function refresh() {
     if (pending.size) {
@@ -637,6 +690,7 @@ function activate(main) {
   function update(next) {
     const prev = prefs;
     prefs = preferences(next);
+    telemetry.sync(onFeed(new URL(location.href)));
     try { localStorage.setItem(storageKey,JSON.stringify(prefs)); } catch {}
     if (prev.enabled !== prefs.enabled) {
       current.stop();
@@ -908,7 +962,9 @@ function sync() {
   url = location.href;
   const locationURL = new URL(url);
   const detail = isDetailRoute(locationURL);
-  const eligible = detail || onFeed(locationURL);
+  const home = onFeed(locationURL);
+  telemetry.sync(home);
+  const eligible = detail || home;
   waitingForDetail = false;
   const main = eligible && findFeed(detail);
   rootObserver.disconnect();

@@ -1,6 +1,6 @@
 const defaults = Object.freeze({
   enabled:true, layout:true, filters:true, virtual:true, media:true, background:true,
-  manual:true, comments:true, debug:false, width:680, density:'normal', theme:'system', videoQuality:'720'
+  manual:true, comments:true, telemetry:true, debug:false, width:680, density:'normal', theme:'system', videoQuality:'720'
 });
 const storageKey = 'facebook-lite-settings-v1';
 const options = { density:['compact','normal','comfortable'], theme:['system','light','dark'],

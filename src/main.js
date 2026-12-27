@@ -1,5 +1,6 @@
 let prefs = preferences();
 try { prefs = preferences(JSON.parse(localStorage.getItem(storageKey))); } catch {}
+const telemetry = timingBeaconFilter();
 let current, url = '', scheduled = false, waitingForDetail = false;
 const mainSelector = 'main,[role="main"]';
 
@@ -37,7 +38,7 @@ function activate(main) {
       if (row.hasAttribute('data-fbl-hidden') || pending.has(row)) hidden++;
       else if (renderedRow(row)) rendered++;
     }
-    return { posts:rows.size, hidden, rendered, errors:[...errors] };
+    return { posts:rows.size, hidden, rendered, blocked:telemetry.count(), errors:[...errors] };
   }
   function refresh() {
     if (pending.size) {
@@ -61,6 +62,7 @@ function activate(main) {
   function update(next) {
     const prev = prefs;
     prefs = preferences(next);
+    telemetry.sync(onFeed(new URL(location.href)));
     try { localStorage.setItem(storageKey,JSON.stringify(prefs)); } catch {}
     if (prev.enabled !== prefs.enabled) {
       current.stop();
@@ -332,7 +334,9 @@ function sync() {
   url = location.href;
   const locationURL = new URL(url);
   const detail = isDetailRoute(locationURL);
-  const eligible = detail || onFeed(locationURL);
+  const home = onFeed(locationURL);
+  telemetry.sync(home);
+  const eligible = detail || home;
   waitingForDetail = false;
   const main = eligible && findFeed(detail);
   rootObserver.disconnect();

@@ -1,3 +1,44 @@
+# Kiểm thử Facebook Lite 0.1.3
+
+## Bộ lọc beacon
+
+Bản thử có SHA-256 `9d5cc69c93349dda74606dbd60b1a3a3a22c6562f99522a811997ea8d2356254`. Kiểm tra lệnh gọi trên Home cho thấy trình gửi gắn với dấu hiệu `__eqmc` sử dụng `navigator.sendBeacon` đến `/ajax/qm/` cùng nguồn, với Blob dạng biểu mẫu. Mã gửi có mốc bắt đầu chạy và rời trang. Lite chỉ kiểm tra dạng request và dấu hiệu của bộ đo. Lite không kiểm tra nội dung sự kiện nên không thể phân biệt hai loại sự kiện dùng cùng dạng request đó.
+
+**Cả 3 lượt 0.1.3 đều chặn được beacon khởi động đã nhận diện.** Mỗi lượt Facebook gốc và 0.1.2 có một lệnh gọi phù hợp và một mục mạng tương ứng. Với 0.1.3, mỗi lượt có một lệnh gọi nhưng không có mục mạng tương ứng. Không có bằng chứng rằng bộ lọc làm giảm CPU hay RAM khi cuộn.
+
+### Kết quả trên Facebook thật
+
+Trung vị của 3 lượt mỗi cấu hình, 9 lượt hợp lệ, xen kẽ thứ tự. Loại một lượt có thao tác người dùng khi đang cuộn. Tổng quãng đường thực đo từ 17.007 đến 20.000 px trong cùng 40 bước. Mọi lượt đều nhận diện được biểu tượng Messenger và thông báo, đồng thời vẫn ghi nhận GraphQL. Chưa xác minh việc nhận tin nhắn hoặc thông báo thời gian thực.
+
+| Chỉ số | Facebook gốc | Lite 0.1.2 | Lite 0.1.3 |
+| --- | ---: | ---: | ---: |
+| CPU trước khi cuộn | 3,61 s | 3,35 s | 3,49 s |
+| CPU khi cuộn khoảng 16 giây | 6,47 s | 6,74 s | 6,74 s |
+| CPU khi nghỉ khoảng 5 giây | 0,77 s | 0,79 s | 0,96 s |
+| RSS trước khi cuộn | 575 MiB | 548 MiB | 556 MiB |
+| RSS ngay sau khi cuộn | 837 MiB | 811 MiB | 890 MiB |
+| RSS sau khi nghỉ | 820 MiB | 660 MiB | 714 MiB |
+| Heap JS ngay sau khi cuộn | 168 MiB | 169 MiB | 165 MiB |
+| Số mục Resource Timing | 436 | 462 | 442 |
+| Tổng transferSize | 12,31 MiB | 18,57 MiB | 12,31 MiB |
+| Khoảng dao động của tổng transferSize | 11,47 đến 16,32 MiB | 10,82 đến 22,78 MiB | 11,72 đến 13,29 MiB |
+| Beacon mục tiêu ghi nhận trên mạng mỗi lượt | 1 | 1 | 0 |
+| transferSize của beacon mục tiêu | 406 byte | 406 byte | 0 byte |
+
+Tổng lưu lượng thay đổi theo nội dung, video và cache. Chênh lệch 6,26 MiB giữa trung vị của hai bản Lite lớn hơn rất nhiều so với 406 byte phản hồi của beacon. Không thể quy chênh lệch đó cho bộ lọc. Ba lượt mỗi cấu hình cũng chưa đủ để kết luận bản mới gây tăng RSS hoặc CPU khi nghỉ.
+
+## Cách đo trên Facebook thật
+
+Chạy lần lượt từng tab trong cùng phiên Chrome đã đăng nhập trên macOS. Chrome DevTools nạp userscript bằng `initScript` khi tạo tài liệu. Mỗi lượt kiểm tra bảng tin, biểu tượng Messenger và thông báo, chờ tối thiểu 10,5 giây từ đầu điều hướng rồi cuộn 40 bước 500 px cách nhau 400 ms. Sau khi cuộn, chờ thêm khoảng 5 giây. Không gửi tin nhắn, thích, chia sẻ hoặc bình luận.
+
+- Đo thời gian CPU tích lũy và bộ nhớ thường trú (RSS) bằng `ps` của macOS. Chọn tiến trình render qua mức tăng CPU và RSS sau khi mở tab, ưu tiên tiến trình mới. Dữ liệu không bao gồm toàn trình duyệt hoặc GPU. Đo heap JS bằng `performance.memory`, không ép thu gom rác.
+- Mỗi cấu hình có cùng bộ đếm tạm để quan sát số lần trang gọi beacon phù hợp, kể cả khi Lite chặn. So sánh với các mục có loại `beacon` và đường dẫn tương ứng trong Resource Timing. Số liệu kết thúc trước khi đóng tab nên không bao gồm mốc rời trang lúc đóng.
+- Đếm mục tài nguyên hoàn tất của tài liệu chính và cộng `transferSize`. Theo [MDN](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/transferSize), chỉ số này ước tính dung lượng phản hồi và có thể bằng 0 do cache hoặc giới hạn khác nguồn. Không tính dữ liệu tải lên, nội dung WebSocket hay toàn bộ byte trên đường truyền.
+- Các mảng số trong [dữ liệu tổng hợp](evidence/live-0.1.3.json) theo thứ tự trước khi cuộn, ngay sau khi cuộn và sau khi nghỉ. Số mục tài nguyên và dung lượng được cộng dồn. CPU tính riêng cho từng giai đoạn. Không lưu URL của phiên, chi tiết request, dữ liệu nhận dạng hay nội dung của bảng tin.
+- Chạy `npm test` và `npm run smoke` với dữ liệu giả. [Kiểm thử bộ lọc](test/telemetry.cjs) kiểm tra beacon trước khi bảng tin xuất hiện, các lệnh không khớp, bật tắt và điều hướng trên Chromium và Firefox. [Kiểm thử đơn vị](test/telemetry.test.cjs) kiểm tra khôi phục hàm gốc và khả năng tương thích khi mã khác thay hàm.
+
+---
+
 # Kiểm thử Facebook Lite 0.1.2
 
 Bản đã kiểm tra có SHA-256 `48797c6df1e679786b31fe74e5649cbac1ceb24e15355f7eaf59cd6c188c2d11`. Kiểm tra phiên bản này tập trung vào bảng tin phía sau hộp thoại và việc tải ảnh ở phần bị ẩn. Bảng số liệu CPU và RAM bên dưới thuộc các phiên bản trước.

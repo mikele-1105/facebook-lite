@@ -16,11 +16,19 @@ Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Fac
 4. Chọn **Dùng Facebook gốc** để gỡ các thay đổi ngay tại chỗ. Nút **Bật Lite** cho phép bật lại. Muốn gỡ hẳn, tắt script trong trình quản lý rồi tải lại.
 5. Bật kiểm tra cập nhật trong trình quản lý. `@updateURL` và `@downloadURL` trỏ tới file trên nhánh `main`. Trình quản lý kiểm tra phiên bản theo lịch riêng.
 
+## Bộ lọc đo thời gian từ phiên bản 0.1.3
+
+**Chặn beacon đo thời gian trang** bật mặc định. Mở **Lite** để tắt riêng bộ lọc. Bật **Chẩn đoán hiệu năng** để xem số lần chặn kể từ lúc tải tài liệu. Số này không phải số byte tiết kiệm được.
+
+Trên các URL Home được hỗ trợ, Lite đặt bộ lọc cho `navigator.sendBeacon` từ `document-start`. Bộ lọc chỉ bỏ qua lệnh gửi đến đúng `/ajax/qm/` cùng nguồn khi trang có dấu hiệu `__eqmc` và dữ liệu là Blob loại `application/x-www-form-urlencoded`. Bộ lọc trả về `true` cho lệnh bị chặn, không đọc nội dung gói tin hoặc lưu URL. Khi tắt bộ lọc, tắt Lite hoặc rời URL Home, các lệnh được chuyển cho trình duyệt. Các tham chiếu mà trang đã lưu trước khi Lite chạy có thể bỏ qua bộ lọc.
+
+Facebook có thể gửi mốc bắt đầu trước khi bảng tin xuất hiện. Khi đó chỉ có thể dựa vào URL và các dấu hiệu trên. Nếu trang đăng nhập dùng cùng URL, bộ lọc có thể chặn mốc sớm trước khi ô mật khẩu xuất hiện. Các lệnh khác, bao gồm GraphQL, WebSocket và các loại telemetry khác, vẫn hoạt động theo Facebook. Cơ chế này không ngăn ghi nhận hoạt động phía máy chủ.
+
 ## Bài viết, Reel và tài nguyên ẩn từ phiên bản 0.1.2
 
 Khi Facebook mở bài cá nhân, Reel hoặc bài nhóm trong hộp thoại, Lite giữ nguyên bảng tin phía sau. Thanh công cụ Lite tạm ẩn để nhường chỗ cho hộp thoại. Nếu mở liên kết trực tiếp, Lite tìm bảng tin Home bên ngoài hộp thoại. Khi Facebook mở trình phát Reel riêng hoặc trang chi tiết không có bảng tin phía sau, Lite để nguyên giao diện đó.
 
-Khi bật **Bố cục một cột** và **Tối ưu ảnh và video**, Lite yêu cầu trình duyệt trì hoãn ảnh và không tải trước video ở thanh bên và khung tạo bài đã ẩn. Lite vẫn cho phép tải media ở phần đầu trang, Messenger và hộp thoại. Lite không hủy request đã gửi, không chặn beacon, GraphQL hay WebSocket. Facebook có thể tải trước tài nguyên, vì vậy ẩn một tính năng không bảo đảm tiết kiệm lưu lượng.
+Khi bật **Bố cục một cột** và **Tối ưu ảnh và video**, Lite yêu cầu trình duyệt trì hoãn ảnh và không tải trước video ở thanh bên và khung tạo bài đã ẩn. Lite vẫn cho phép tải media ở phần đầu trang, Messenger và hộp thoại. Phần tối ưu media không hủy request đã gửi và không can thiệp GraphQL hay WebSocket. Facebook có thể tải trước tài nguyên, vì vậy ẩn một tính năng không bảo đảm tiết kiệm lưu lượng.
 
 ## Khởi động từ phiên bản 0.1.1
 
@@ -45,7 +53,7 @@ Lite chỉ tạo hộp cài đặt khi mở lần đầu. Khi bảng tin đã xu
 - Chất lượng video, phát GIF dạng ảnh, độ phân giải ảnh và giải phóng bộ đệm phụ thuộc trình duyệt và trình phát gốc. Lite không thay nguồn media. Tắt tối ưu media nếu trình phát của bạn không nhận thao tác phát.
 - Giao diện sáng/tối áp dụng cho bảng tin và cài đặt Lite. Hộp thoại, phần đầu trang và Messenger có thể dùng chủ đề Facebook. Bật **Chẩn đoán hiệu năng** để xem số bài, số mục bị ẩn và module bị tắt do lỗi.
 - Script lưu tùy chọn trong `localStorage` của Facebook với khóa `facebook-lite-settings-v1`. Không đọc cookie hay token, không xuất nội dung bài viết hay tin nhắn, không gửi telemetry. Để bảo vệ bản nháp, Lite chỉ theo dõi phần tử soạn thảo đã nhận sự kiện nhập liệu. Facebook và trình quản lý userscript vẫn hoạt động theo thiết lập của bạn.
-- Trong 3 lượt thử mỗi cấu hình trên Facebook thật, 0.1.1 áp dụng bố cục sớm hơn 0.1.0 nhưng trung vị CPU khi cuộn và RAM ngay sau khi cuộn đều cao hơn. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
+- Bộ lọc chỉ nhắm đến một loại beacon. Chưa có cơ sở để hứa hẹn giảm đáng kể CPU, RAM hoặc tổng lưu lượng. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
 
 ## Phát triển
 

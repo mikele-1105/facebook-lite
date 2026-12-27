@@ -4,7 +4,7 @@ const {fixture}=require('./browser.cjs');
 
 async function run(browser,lite) {
   const {page,check}=await fixture(browser,{lite,prepare:()=>{
-    window.transport=[navigator.sendBeacon,window.fetch,window.XMLHttpRequest,window.WebSocket];
+    window.transport=[window.fetch,window.XMLHttpRequest,window.WebSocket];
   }});
   const hits=new Set();
   try {
@@ -55,7 +55,7 @@ async function run(browser,lite) {
       await page.waitForFunction(()=>[...document.querySelectorAll('img[id$="-probe"]')].every(el=>el.naturalWidth>0));
       assert.equal(hits.size,5);
     }
-    assert.ok(await page.evaluate(()=>window.transport.every((fn,i)=>fn===[navigator.sendBeacon,window.fetch,window.XMLHttpRequest,window.WebSocket][i])));
+    assert.ok(await page.evaluate(()=>window.transport.every((fn,i)=>fn===[window.fetch,window.XMLHttpRequest,window.WebSocket][i])));
     check();
     return initial;
   } finally {await page.close();}
