@@ -34,3 +34,11 @@
 }
 [data-fbl-idle] [data-fbl-row] * {animation-play-state:paused!important}
 [data-fbl-picker]{display:none!important}
+[data-fbl-row] a:not(:focus-within) img[data-fbl-photo-deferred][loading=lazy] {display:none!important}
+[data-fbl-play] {
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  z-index:2;width:60px;height:60px;border-radius:50%;border:2px solid #fff;
+  background:rgba(0,0,0,.76);color:white;font:26px/1 system-ui;cursor:pointer;
+  display:grid;place-items:center;padding:0 0 0 4px;
+}
+[data-fbl-play]:focus-visible {outline:3px solid #2997ff;outline-offset:3px}

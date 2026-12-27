@@ -1,4 +1,4 @@
-function mediaModule(feed, prefs, run = (_,task)=>task()) {
+function mediaModule(feed, prefs, run = (_,task)=>task(), photos, gateFactory) {
   const posts = new Map();
   const videos = new Map();
   const asyncImages = new WeakSet();
@@ -19,6 +19,11 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
       if (!isIntersecting) pause(target);
     }
   }));
+
+  const gate = gateFactory?.(feed,video=>{
+    const state = videos.get(video);
+    if (state) state.intentUntil = performance.now()+10000;
+  });
 
   // Only choose an unambiguous alternate resolution of the same track.
   function preferQuality(video, state) {
@@ -81,6 +86,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
       }
       const loading = node.getAttribute('loading');
       if (loading !== 'lazy') node.setAttribute('loading','lazy');
+      if (node.localName==='img') photos?.add(node);
       return loading;
     }
     const restore = [];
@@ -101,6 +107,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
     pause(node);
     observer.observe(node);
     restore.push(() => {
+      gate?.remove(node);
       observer.unobserve(node);
       videos.delete(node);
       try { state.restoreQuality?.(); } catch { /* Track removed during a stream change. */ }
@@ -112,7 +119,10 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
 
   function restoreMedium(node, original) {
     if (node.localName === 'video') return original();
+    photos?.remove(node);
     if (asyncImages.delete(node) && node.getAttribute('decoding')==='async') node.removeAttribute('decoding');
+    // Restoring eager loading can start a request for a discarded image.
+    if (node.localName==='img' && node.isConnected===false && node.complete===false) return;
     if (original === 'lazy' || node.getAttribute('loading') !== 'lazy') return;
     if (original === null) node.removeAttribute('loading');
     else node.setAttribute('loading',original);
@@ -168,11 +178,22 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
     if (hidden) for (const video of videos.keys()) pause(video);
   }
   function stop() {
+    gate?.stop();
+    photos?.stop();
     observer.disconnect();
     for (const post of posts.keys()) remove(post);
   }
 
-  return {scan, remove, visibility, stop};
+  function quality(value) {
+    prefs = {...prefs,videoQuality:value};
+    for (const [video,state] of videos) {
+      state.checked = false;
+      try { state.restoreQuality?.(); } catch { /* The original track may be gone. */ }
+      state.restoreQuality = null;
+      if (!video.paused) preferQuality(video,state);
+    }
+  }
+  return {scan, remove, visibility, quality, stop};
 }
 
 // Only regions hidden by Lite are eligible. Do not cancel in-flight requests

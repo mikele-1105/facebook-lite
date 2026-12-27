@@ -1,0 +1,580 @@
+{
+  "platform": "macOS",
+  "method": "Chrome DevTools initScript",
+  "sha256": {
+    "0.1.4": "760a2fb2f6d425f55d22e27733d8e562f4e24a0cd7dd6c7efda5669007a152d9",
+    "0.1.5": "a604b5c24622367f5dc369cc133cf9826d8be58c9740e08cc9513a5cb680de7f"
+  },
+  "sampleOrder": [
+    "beforeScroll",
+    "afterScroll",
+    "afterIdle"
+  ],
+  "playbackCheck": {
+    "version": "0.1.5",
+    "action": "Space on focused play button",
+    "before": {
+      "readyState": 0,
+      "buffers": 0,
+      "devtoolsVideo": 0
+    },
+    "after": {
+      "readyState": 4,
+      "buffers": 1,
+      "devtoolsVideo": 6,
+      "positionSec": 2.668,
+      "otherBuffered": 0
+    }
+  },
+  "samples": [
+    {
+      "version": "0.1.4",
+      "resources": {
+        "metadata": 9,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 0,
+        "deferredPhotos": 0,
+        "photoBytes": 13674567,
+        "photoRequests": 215,
+        "rtVideoBytes": 142356,
+        "rtVideo": 12,
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 95,
+        "jsBytes": 3387946,
+        "media": 251,
+        "mediaBytes": 13950757,
+        "asyncImages": 29,
+        "devtoolsVideo": 170
+      },
+      "beforeScrollMs": 10624,
+      "scrollMs": 16119,
+      "scrollPx": 18557,
+      "idleMs": 5228,
+      "cpuSec": [
+        3.23,
+        8.08,
+        0.86
+      ],
+      "rssMiB": [
+        508,
+        1108,
+        925
+      ],
+      "heapMiB": [
+        111,
+        232,
+        129
+      ],
+      "scrollLongTasks": 1,
+      "frameGaps": 16,
+      "frames": 1859,
+      "entries": [
+        186,
+        438,
+        450
+      ],
+      "transferBytes": [
+        5960043,
+        18139784,
+        19088883
+      ],
+      "zeroTransferEntries": 153,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 17,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.5",
+      "resources": {
+        "metadata": 1,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 1,
+        "deferredPhotos": 0,
+        "photoBytes": 11920586,
+        "photoRequests": 209,
+        "rtVideoBytes": 114852,
+        "rtVideo": 9,
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 94,
+        "jsBytes": 3383373,
+        "media": 243,
+        "mediaBytes": 12170562,
+        "asyncImages": 37,
+        "devtoolsVideo": 9
+      },
+      "beforeScrollMs": 10628,
+      "scrollMs": 16090,
+      "scrollPx": 17862,
+      "idleMs": 5281,
+      "cpuSec": [
+        3.21,
+        7.17,
+        1.08
+      ],
+      "rssMiB": [
+        512,
+        891,
+        691
+      ],
+      "heapMiB": [
+        108,
+        260,
+        128
+      ],
+      "scrollLongTasks": 4,
+      "frameGaps": 13,
+      "frames": 1845,
+      "entries": [
+        177,
+        433,
+        436
+      ],
+      "transferBytes": [
+        5318116,
+        16774482,
+        17281812
+      ],
+      "zeroTransferEntries": 171,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 16,
+      "rendererExited": true
+    },
+    {
+      "version": "native",
+      "resources": {
+        "metadata": 10,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 0,
+        "deferredPhotos": 0,
+        "photoBytes": 13073562,
+        "photoRequests": 226,
+        "rtVideoBytes": 2589,
+        "rtVideo": 2,
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 99,
+        "jsBytes": 4889895,
+        "media": 267,
+        "mediaBytes": 13220487,
+        "asyncImages": 0,
+        "devtoolsVideo": 189
+      },
+      "beforeScrollMs": 10619,
+      "scrollMs": 16143,
+      "scrollPx": 18713,
+      "idleMs": 5251,
+      "cpuSec": [
+        3.28,
+        8.28,
+        0.59
+      ],
+      "rssMiB": [
+        511,
+        1020,
+        992
+      ],
+      "heapMiB": [
+        97,
+        142,
+        156
+      ],
+      "scrollLongTasks": 2,
+      "frameGaps": 9,
+      "frames": 1873,
+      "entries": [
+        185,
+        441,
+        475
+      ],
+      "transferBytes": [
+        7228724,
+        16536353,
+        19874602
+      ],
+      "zeroTransferEntries": 182,
+      "qmCalls": 1,
+      "qmRequests": 1,
+      "qmTransferBytes": 406,
+      "graphQL": 17,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.5",
+      "resources": {
+        "metadata": 1,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 2,
+        "deferredPhotos": 1,
+        "photoBytes": 14150999,
+        "photoRequests": 242,
+        "rtVideoBytes": 114852,
+        "rtVideo": 9,
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 100,
+        "jsBytes": 628920,
+        "media": 281,
+        "mediaBytes": 14416855,
+        "asyncImages": 13,
+        "devtoolsVideo": 9
+      },
+      "beforeScrollMs": 10628,
+      "scrollMs": 16185,
+      "scrollPx": 20000,
+      "idleMs": 5242,
+      "cpuSec": [
+        3.58,
+        7.44,
+        0.85
+      ],
+      "rssMiB": [
+        538,
+        958,
+        834
+      ],
+      "heapMiB": [
+        94,
+        286,
+        132
+      ],
+      "scrollLongTasks": 4,
+      "frameGaps": 19,
+      "frames": 1822,
+      "entries": [
+        186,
+        488,
+        488
+      ],
+      "transferBytes": [
+        3508562,
+        16903176,
+        16903176
+      ],
+      "zeroTransferEntries": 198,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 18,
+      "rendererExited": true
+    },
+    {
+      "version": "native",
+      "resources": {
+        "metadata": 15,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 0,
+        "deferredPhotos": 0,
+        "photoBytes": 12982153,
+        "photoRequests": 238,
+        "rtVideoBytes": 0,
+        "rtVideo": 0,
+        "linked": 5,
+        "inert": 0,
+        "requested": 7,
+        "script": 101,
+        "jsBytes": 577439,
+        "media": 264,
+        "mediaBytes": 13116045,
+        "asyncImages": 0,
+        "devtoolsVideo": 219
+      },
+      "beforeScrollMs": 10624,
+      "scrollMs": 16085,
+      "scrollPx": 17977,
+      "idleMs": 5239,
+      "cpuSec": [
+        3.45,
+        7.89,
+        1.21
+      ],
+      "rssMiB": [
+        551,
+        1075,
+        1129
+      ],
+      "heapMiB": [
+        92,
+        252,
+        168
+      ],
+      "scrollLongTasks": 5,
+      "frameGaps": 9,
+      "frames": 1867,
+      "entries": [
+        186,
+        453,
+        473
+      ],
+      "transferBytes": [
+        3113345,
+        14158533,
+        15578352
+      ],
+      "zeroTransferEntries": 199,
+      "qmCalls": 1,
+      "qmRequests": 1,
+      "qmTransferBytes": 406,
+      "graphQL": 17,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.4",
+      "resources": {
+        "metadata": 8,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 0,
+        "deferredPhotos": 0,
+        "photoBytes": 13427690,
+        "photoRequests": 225,
+        "rtVideoBytes": 2589,
+        "rtVideo": 2,
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 95,
+        "jsBytes": 4392774,
+        "media": 255,
+        "mediaBytes": 13983191,
+        "asyncImages": 11,
+        "devtoolsVideo": 152
+      },
+      "beforeScrollMs": 10629,
+      "scrollMs": 16256,
+      "scrollPx": 19204,
+      "idleMs": 5240,
+      "cpuSec": [
+        3.37,
+        7.6,
+        0.47
+      ],
+      "rssMiB": [
+        544,
+        989,
+        966
+      ],
+      "heapMiB": [
+        89,
+        160,
+        172
+      ],
+      "scrollLongTasks": 4,
+      "frameGaps": 8,
+      "frames": 1885,
+      "entries": [
+        185,
+        451,
+        451
+      ],
+      "transferBytes": [
+        7244512,
+        20908007,
+        20908007
+      ],
+      "zeroTransferEntries": 77,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 16,
+      "rendererExited": true
+    },
+    {
+      "version": "native",
+      "resources": {
+        "metadata": 13,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 0,
+        "deferredPhotos": 0,
+        "photoBytes": 13489723,
+        "photoRequests": 226,
+        "rtVideoBytes": 2589,
+        "rtVideo": 2,
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 100,
+        "jsBytes": 1665536,
+        "media": 259,
+        "mediaBytes": 14485512,
+        "asyncImages": 0,
+        "devtoolsVideo": 212
+      },
+      "beforeScrollMs": 10629,
+      "scrollMs": 16136,
+      "scrollPx": 18835,
+      "idleMs": 5238,
+      "cpuSec": [
+        3.38,
+        8.27,
+        0.56
+      ],
+      "rssMiB": [
+        557,
+        1177,
+        1159
+      ],
+      "heapMiB": [
+        91,
+        266,
+        275
+      ],
+      "scrollLongTasks": 1,
+      "frameGaps": 9,
+      "frames": 1864,
+      "entries": [
+        187,
+        450,
+        465
+      ],
+      "transferBytes": [
+        4415433,
+        16149869,
+        17947048
+      ],
+      "zeroTransferEntries": 172,
+      "qmCalls": 1,
+      "qmRequests": 1,
+      "qmTransferBytes": 406,
+      "graphQL": 16,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.4",
+      "resources": {
+        "metadata": 9,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 0,
+        "deferredPhotos": 0,
+        "photoBytes": 13883044,
+        "photoRequests": 203,
+        "rtVideoBytes": 114852,
+        "rtVideo": 9,
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 96,
+        "jsBytes": 4852360,
+        "media": 238,
+        "mediaBytes": 14597958,
+        "asyncImages": 30,
+        "devtoolsVideo": 144
+      },
+      "beforeScrollMs": 10627,
+      "scrollMs": 16261,
+      "scrollPx": 18528,
+      "idleMs": 5244,
+      "cpuSec": [
+        3.67,
+        7.35,
+        0.82
+      ],
+      "rssMiB": [
+        579,
+        968,
+        839
+      ],
+      "heapMiB": [
+        168,
+        196,
+        128
+      ],
+      "scrollLongTasks": 1,
+      "frameGaps": 11,
+      "frames": 1886,
+      "entries": [
+        183,
+        422,
+        431
+      ],
+      "transferBytes": [
+        8786157,
+        21169377,
+        21924453
+      ],
+      "zeroTransferEntries": 62,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 16,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.5",
+      "resources": {
+        "metadata": 0,
+        "play": 0,
+        "playing": 0,
+        "videoButtons": 2,
+        "deferredPhotos": 0,
+        "photoBytes": 14085786,
+        "photoRequests": 228,
+        "rtVideoBytes": 2589,
+        "rtVideo": 2,
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 94,
+        "jsBytes": 654574,
+        "media": 266,
+        "mediaBytes": 14324574,
+        "asyncImages": 21,
+        "devtoolsVideo": 2
+      },
+      "beforeScrollMs": 10626,
+      "scrollMs": 16160,
+      "scrollPx": 18020,
+      "idleMs": 5264,
+      "cpuSec": [
+        3.44,
+        6.86,
+        0.75
+      ],
+      "rssMiB": [
+        567,
+        848,
+        751
+      ],
+      "heapMiB": [
+        90,
+        221,
+        128
+      ],
+      "scrollLongTasks": 5,
+      "frameGaps": 11,
+      "frames": 1859,
+      "entries": [
+        183,
+        468,
+        468
+      ],
+      "transferBytes": [
+        2843199,
+        16744703,
+        16744703
+      ],
+      "zeroTransferEntries": 179,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 19,
+      "rendererExited": true
+    }
+  ]
+}

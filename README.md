@@ -16,6 +16,15 @@ Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Fac
 4. Chọn **Dùng Facebook gốc** để gỡ các thay đổi ngay tại chỗ. Nút **Bật Lite** cho phép bật lại. Muốn gỡ hẳn, tắt script trong trình quản lý rồi tải lại.
 5. Bật kiểm tra cập nhật trong trình quản lý. `@updateURL` và `@downloadURL` trỏ tới file trên nhánh `main`. Trình quản lý kiểm tra phiên bản theo lịch riêng.
 
+## Phát video theo yêu cầu và ảnh lớn từ phiên bản 0.1.5
+
+**Tối ưu ảnh và video** bật mặc định. Trong bài viết có video được hỗ trợ, bấm nút **▶ Tải và phát video** ở giữa ảnh bìa hoặc chọn nút bằng Tab rồi nhấn Enter hay phím cách. Lite chỉ mở khóa trình phát đó. Việc cuộn qua video, bấm Thích hoặc đổi chất lượng trong cài đặt không mở khóa video. Khi tắt tối ưu media, Lite trả các trình phát còn gắn đúng bài cho Facebook quản lý.
+
+- **Video** có thể được Facebook tải trước bằng worker riêng dù thẻ video đã có `preload="none"`. Lite tạm bọc `Worker.prototype.postMessage` và lọc đúng kênh DASH của Facebook trên Home khi không có hộp thoại. Lite bỏ qua các gói chỉ gồm gợi ý tải trước MP4 không có nhóm. Các gói này có thể đến trước khi có bài trong DOM nên không xác định được từng bài. Lite giữ trong RAM lệnh kết nối trình phát khi khớp mã video với bài trong bảng tin. Lite kiểm tra lại khung và mã video trước khi chuyển lệnh. Lệnh phát trực tiếp, yêu cầu không nhận diện được và các kênh khác đi qua như cũ.
+- **Ảnh bài viết** có thể tải trễ. Với ảnh có khung riêng và liên kết xem ảnh, Lite trì hoãn hiển thị ảnh ở xa cho tới khi còn cách vùng xem khoảng 240 px. Trình duyệt có thể hoãn tải những ảnh chưa bắt đầu. Nếu ảnh có `srcset` theo chiều rộng và chưa có `sizes`, Lite gợi ý `sizes="auto"` để chọn theo kích thước hiển thị. Facebook thường chỉ cung cấp một URL. Lite không sửa URL ảnh hoặc tự nén ảnh.
+
+Ảnh bìa, dữ liệu đã tải trước, các trình phát khác, Stories và nội dung ngoài bảng tin vẫn có thể tạo lưu lượng trước khi bấm Phát. Bộ lọc cần chạy trong cùng ngữ cảnh JavaScript với Facebook. Nếu không thấy nút hoặc không phát được, tắt **Tối ưu ảnh và video** trong **Lite** để dùng trình phát gốc.
+
 ## Tải trước và media từ phiên bản 0.1.4
 
 **Hạn chế tải trước khi mở trang** bật mặc định. Khi nhận diện được Home, Lite tạm kiểm tra các nhóm thẻ do Facebook chèn bằng `document.head.appendChild` cho tới khi trang tải xong. Lite bỏ thuộc tính `rel` nếu cả nhóm chỉ gồm các gợi ý `prefetch` phù hợp.

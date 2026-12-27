@@ -1,3 +1,52 @@
+# Kiểm thử Facebook Lite 0.1.5
+
+## Facebook thật
+
+**Trung vị số yêu cầu video trước khi bấm phát giảm từ 152 xuống 9 so với 0.1.4, khoảng 94%.** Ba lượt 0.1.5 vẫn có 9, 9 và 2 yêu cầu. Trình phát được Lite nhận diện có thể chờ thao tác của người dùng trước khi nhận dữ liệu. Chưa chặn được toàn bộ lưu lượng video trên Home.
+
+[Dữ liệu 9 lượt và phép thử phát riêng](evidence/live-0.1.5.json) dùng bản 0.1.5 có SHA-256 `a604b5c24622367f5dc369cc133cf9826d8be58c9740e08cc9513a5cb680de7f`. Mỗi lượt dùng tiến trình render khác nhau và tiến trình đó đã thoát sau khi đóng tab.
+
+| Trung vị 3 lượt | Gốc | 0.1.4 | 0.1.5 |
+| --- | ---: | ---: | ---: |
+| CPU trước khi cuộn | 3,38 s | 3,37 s | 3,44 s |
+| CPU khi cuộn | 8,27 s | 7,60 s | 7,17 s |
+| CPU khi nghỉ | 0,59 s | 0,82 s | 0,85 s |
+| RSS trước khi cuộn | 551 MiB | 544 MiB | 538 MiB |
+| RSS sau khi cuộn | 1075 MiB | 989 MiB | 891 MiB |
+| RSS sau khi nghỉ | 1129 MiB | 925 MiB | 751 MiB |
+| Heap JS sau khi cuộn | 252 MiB | 196 MiB | 260 MiB |
+| Yêu cầu video trong DevTools | 212 | 152 | 9 |
+| Sự kiện loadedmetadata | 13 | 9 | 1 |
+| Sự kiện playing | 0 | 0 | 0 |
+| Mục video trong Resource Timing | 2 | 9 | 9 |
+| Mục ảnh JPG, JPEG, WebP và AVIF | 226 | 215 | 228 |
+| Dung lượng ảnh ghi nhận được | 12,47 MiB | 13,04 MiB | 13,43 MiB |
+| Mục GraphQL | 17 | 16 | 18 |
+| Tổng mục Resource Timing | 473 | 450 | 468 |
+| Tổng transferSize của trang | 17,12 MiB | 19,94 MiB | 16,12 MiB |
+| Quãng đường cuộn | 18713 px | 18557 px | 18020 px |
+
+So với 0.1.4, CPU khi cuộn thấp hơn 5,7% và RSS ngay sau cuộn thấp hơn 9,9%. CPU trước khi cuộn và lúc nghỉ nhích lên. Heap JS sau cuộn tăng 64 MiB. Mẫu nhỏ, độ dài cuộn và nội dung không giống nhau, nên các số này chưa chứng minh hiệu năng sẽ cải thiện ở mọi phiên.
+
+Ảnh chiếm phần lớn dung lượng mà trang ghi nhận được. Trung vị dung lượng ảnh tăng 0,39 MiB so với 0.1.4. Các ảnh lớn đã kiểm tra trên Home thường chỉ có một URL, kể cả khi kích thước gốc lớn hơn nhiều so với khung bài. Chưa đo được mức tiết kiệm byte ảnh trên Facebook thật. Trung vị dung lượng JavaScript giảm từ 4,19 xuống 0,62 MiB, gần bằng chênh lệch tổng `transferSize`. Khác biệt bộ nhớ đệm có thể ảnh hưởng lớn đến kết quả. Không dùng mức giảm tổng này để ước lượng số byte tiết kiệm nhờ trì hoãn video.
+
+### Cách đo
+
+Chạy luân phiên 3 lượt mỗi cấu hình trên News Feed đã đăng nhập trong Chrome macOS. Mỗi lượt mở tab mới, nạp userscript qua Chrome DevTools `initScript` cho hai bản Lite, đợi ít nhất 10,5 giây, cuộn 40 bước 500 px cách nhau 400 ms, nghỉ 5 giây. Không bấm phát trong 9 lượt. Nội dung, bộ nhớ đệm và quãng đường cuộn thực tế có thể khác nhau. Không dùng số tuyệt đối từ đợt đo trước làm đối chứng.
+
+- CPU là số giây CPU tích lũy từng giai đoạn từ `ps` của tiến trình render. RSS là bộ nhớ thường trú ở từng mốc. Không tính riêng GPU, tiến trình mạng hoặc toàn bộ Chrome. Heap JavaScript là giá trị trình duyệt báo cáo.
+- `devtoolsVideo` đếm yêu cầu có đuôi MP4, M4S hoặc WebM trong danh sách mạng của tab, gồm nhóm Media, Fetch, XHR và Other. Có cả các yêu cầu từng đoạn, có thể có âm thanh, thông tin khởi tạo hoặc yêu cầu không hoàn tất. Không suy ra số video hay dung lượng từ con số này.
+- Các mục và byte còn lại đến từ Resource Timing của trang. `rtVideo` dùng cùng nhóm đuôi video, `photoBytes` tính JPG, JPEG, WebP và AVIF toàn trang, kể cả ảnh bìa. `transferSize` không đo đủ dữ liệu worker, cache hay tài nguyên khác nguồn và không chứa byte tải lên. Không cộng số yêu cầu DevTools vào số mục Resource Timing vì hai tập có phần trùng.
+- `metadata` và `playing` đếm sự kiện của video bên trong `[data-virtualized]` ngoài hộp thoại và nhật ký trò chuyện. `videoButtons` và `deferredPhotos` là số phần tử ở cuối lượt, không phải tổng cả lượt.
+
+### Kiểm tra riêng
+
+Trên một bài Facebook thật, trước khi nhấn phím cách trên nút **Tải và phát video**, DevTools ghi nhận 0 yêu cầu video. Trình phát có `readyState=0` và bộ đệm rỗng. Khoảng 3 giây sau thao tác, có 6 yêu cầu, `readyState=4`, một vùng đã đệm và thời gian phát đạt 2,67 giây. Đây là phép thử riêng với một trình phát được nhận diện.
+
+Trong một lượt kiểm tra bổ sung ngoài 9 lượt, một bài nhiều ảnh có thẻ video 0×0, nguồn blob, không có mã trình phát mà Lite nhận diện. Chrome ghi nhận 2.218 byte âm thanh đã giải mã, 0 byte video đã giải mã và 0 khung hình. Không thể quy mọi yêu cầu MP4 còn lại cho riêng thẻ này.
+
+`npm test` qua 13 kiểm thử. `npm run smoke` qua Chromium và Firefox. Trên trang giả lập, ảnh cách vùng xem 290 px vẫn chờ trong khi ảnh đối chứng đã tải. Khi cuộn lại gần, trình duyệt chọn ảnh 240w và không tải bản 1440w. Kiểm thử worker giả lập bao gồm nút Phát, bàn phím, thao tác giả, khung tái sử dụng, video trong cụm ảnh, thay đổi cài đặt, chat, hộp thoại, livestream và chuyển trang. Chưa kiểm thử qua trình quản lý userscript hoặc gửi tin nhắn thật.
+
 # Kiểm thử Facebook Lite 0.1.4
 
 ## Facebook thật

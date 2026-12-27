@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Facebook Lite
 // @namespace    local.facebook-lite
-// @version      0.1.4
+// @version      0.1.5
 // @description  Bảng tin Facebook một cột, giữ Messenger và các nút tương tác gốc.
 // @updateURL    https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
 // @downloadURL  https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
@@ -18,7 +18,7 @@ if (window !== top) return;
 
 const SETTINGS_CSS = ":host {\n  all: initial;\n  color-scheme: light dark;\n  --paper: light-dark(#fff, #202327);\n  --ink: light-dark(#19212e, #f1f3f7);\n  --soft: light-dark(#f3f6fa, #303640);\n  --line: light-dark(#d6dde7, #495362);\n  --blue: light-dark(#0958be, #8ec4ff);\n  --accent: #0b60d1;\n  color: var(--ink);\n  font: 14px/1.45 system-ui, sans-serif;\n}\n:host([data-theme=\"dark\"]) { color-scheme: dark }\n:host([hidden]) { display: none !important }\n:host([data-theme=\"light\"]) { color-scheme: light }\n* { box-sizing: border-box }\nbutton, input, select {\n  margin: 0;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  accent-color: var(--accent);\n}\nbutton, select {\n  min-height: 36px;\n  border-radius: 9px;\n  border: 1px solid var(--line);\n  background: var(--paper);\n  padding: 5px 10px;\n}\nbutton {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 600;\n  gap: 7px;\n}\nbutton:hover, select:hover { background: var(--soft) }\n:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }\nsvg {\n  width: 19px;\n  height: 19px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n#tools {\n  position: fixed;\n  top: 74px;\n  left: 12px;\n  z-index: 10;\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  background: var(--paper);\n  border: 1px solid var(--line);\n  border-radius: 13px;\n  padding: 3px;\n}\n#tools button, #close { border: 0; padding: 7px; min-width: 36px }\n#open { color: var(--blue) }\n#power:only-child { font-size: 13px }\ndialog {\n  padding: 0;\n  width: min(430px, calc(100vw - 24px));\n  max-height: min(760px, calc(100dvh - 36px));\n  margin: auto;\n  background: var(--paper);\n  color: var(--ink);\n  border: 1px solid var(--line);\n  border-radius: 18px;\n  font: inherit;\n}\ndialog[open] { display: flex; flex-direction: column }\ndialog::backdrop { background: rgb(8 16 30 / 48%) }\nheader, footer, label { display: flex; align-items: center; justify-content: space-between; gap: 10px }\nheader, footer { padding: 14px 20px }\nheader { border-bottom: 1px solid var(--line) }\nfooter { border-top: 1px solid var(--line); flex-wrap: wrap }\nh2, h3, p { margin: 0 }\nh2 { font-size: 19px }\nh3 { font-size: 13px; margin: 14px 0 5px; color: var(--blue) }\n#content { overflow: auto; overscroll-behavior: contain; padding: 0 20px 14px }\nlabel { min-height: 41px; padding: 3px 0; cursor: pointer }\nselect { min-width: 126px; background: var(--soft) }\ninput[type=\"checkbox\"] { width: 19px; height: 19px; flex-shrink: 0 }\ninput[type=\"range\"] { width: 41%; min-width: 60px; margin-left: auto }\n#width-value { width: 52px; text-align: right; font-variant-numeric: tabular-nums }\n#refresh-feed { background: var(--accent); border-color: var(--accent); color: white }\n#refresh-feed:hover { background: #084aa5 }\n#debug-stats { padding: 12px; background: var(--soft); border-radius: 10px; font-size: 13px }\n#debug-stats p { margin-bottom: 8px }\n@media (max-width: 1300px) {\n  #tools:has(#open) > :not(#open) { display: none }\n}\n@media (max-width: 1100px) {\n  #tools { top: auto; bottom: 12px; left: 4px }\n  #open svg { display: none }\n}\n@media (max-width: 405px) {\n  header, footer { padding: 10px 12px }\n  #content { padding: 0 12px 10px }\n  footer button { flex: 1; font-size: 13px }\n}";
 
-const FEED_CSS = "[data-fbl-side]:not(:has([role=dialog],[role=log],[contenteditable=true],[aria-label*=\"Messenger\"],[aria-label*=\"Thông báo\"],[aria-label*=\"Notification\"])),\n[data-fbl-composer]:not(:has([contenteditable=true],textarea)),\n[data-fbl-hidden], [data-fbl-pending], [data-fbl-collapsed] {display:none!important}\n[data-fbl-layout] {\n  --fbl-gap:12px;\n  color-scheme:light dark;\n  width:min(100%,var(--fbl-width))!important;\n  max-width:var(--fbl-width)!important;\n  min-width:0!important;\n  margin-inline:auto!important;\n  font-family:system-ui,sans-serif!important;\n  --paper:light-dark(#fff,#242526);--bg:light-dark(#f0f2f5,#18191a);\n  --ink:light-dark(#18202b,#e4e6eb);--muted:light-dark(#606770,#b0b3b8);\n  --line:light-dark(#d8dce1,#464749);\n  --card-background:var(--paper);--primary-text:var(--ink);--secondary-text:var(--muted);\n  --divider:var(--line);--comment-background:var(--bg);\n  color:var(--ink);\n}\n[data-fbl-layout=light]{color-scheme:light}\n[data-fbl-layout=dark]{color-scheme:dark}\n[data-fbl-center]{min-width:0!important;max-width:100%!important;width:100%!important}\n[data-fbl-density=compact]{--fbl-gap:5px}\n[data-fbl-density=comfortable]{--fbl-gap:21px}\n[data-fbl-layout] [data-fbl-row] {\n  font-family:inherit!important; margin-block-end:var(--fbl-gap)!important;\n  box-shadow:none!important; background-color:var(--paper);border-radius:12px\n}\n[data-fbl-layout] [data-fbl-row] :where([role=article],[role=button],button,a,img,svg){\n  box-shadow:none!important;animation:none!important;transition:none!important\n}\n[data-fbl-virtual] [data-fbl-row]:not([data-virtualized],[data-virtualized] *, :focus-within) {\n  content-visibility:auto;\n  contain-intrinsic-block-size:auto 340px;\n}\n[data-fbl-idle] [data-fbl-row] * {animation-play-state:paused!important}\n[data-fbl-picker]{display:none!important}";
+const FEED_CSS = "[data-fbl-side]:not(:has([role=dialog],[role=log],[contenteditable=true],[aria-label*=\"Messenger\"],[aria-label*=\"Thông báo\"],[aria-label*=\"Notification\"])),\n[data-fbl-composer]:not(:has([contenteditable=true],textarea)),\n[data-fbl-hidden], [data-fbl-pending], [data-fbl-collapsed] {display:none!important}\n[data-fbl-layout] {\n  --fbl-gap:12px;\n  color-scheme:light dark;\n  width:min(100%,var(--fbl-width))!important;\n  max-width:var(--fbl-width)!important;\n  min-width:0!important;\n  margin-inline:auto!important;\n  font-family:system-ui,sans-serif!important;\n  --paper:light-dark(#fff,#242526);--bg:light-dark(#f0f2f5,#18191a);\n  --ink:light-dark(#18202b,#e4e6eb);--muted:light-dark(#606770,#b0b3b8);\n  --line:light-dark(#d8dce1,#464749);\n  --card-background:var(--paper);--primary-text:var(--ink);--secondary-text:var(--muted);\n  --divider:var(--line);--comment-background:var(--bg);\n  color:var(--ink);\n}\n[data-fbl-layout=light]{color-scheme:light}\n[data-fbl-layout=dark]{color-scheme:dark}\n[data-fbl-center]{min-width:0!important;max-width:100%!important;width:100%!important}\n[data-fbl-density=compact]{--fbl-gap:5px}\n[data-fbl-density=comfortable]{--fbl-gap:21px}\n[data-fbl-layout] [data-fbl-row] {\n  font-family:inherit!important; margin-block-end:var(--fbl-gap)!important;\n  box-shadow:none!important; background-color:var(--paper);border-radius:12px\n}\n[data-fbl-layout] [data-fbl-row] :where([role=article],[role=button],button,a,img,svg){\n  box-shadow:none!important;animation:none!important;transition:none!important\n}\n[data-fbl-virtual] [data-fbl-row]:not([data-virtualized],[data-virtualized] *, :focus-within) {\n  content-visibility:auto;\n  contain-intrinsic-block-size:auto 340px;\n}\n[data-fbl-idle] [data-fbl-row] * {animation-play-state:paused!important}\n[data-fbl-picker]{display:none!important}\n[data-fbl-row] a:not(:focus-within) img[data-fbl-photo-deferred][loading=lazy] {display:none!important}\n[data-fbl-play] {\n  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);\n  z-index:2;width:60px;height:60px;border-radius:50%;border:2px solid #fff;\n  background:rgba(0,0,0,.76);color:white;font:26px/1 system-ui;cursor:pointer;\n  display:grid;place-items:center;padding:0 0 0 4px;\n}\n[data-fbl-play]:focus-visible {outline:3px solid #2997ff;outline-offset:3px}";
 
 function mountSettings(prefs, onChange, onRefresh, stats) {
   const element = (tag, text, id) => {
@@ -397,7 +397,176 @@ function startupHints(main, count) {
   return stop;
 }
 
-function mediaModule(feed, prefs, run = (_,task)=>task()) {
+function createPhotoManager() {
+  const pending = new Set();
+  const frames = new Map();
+  const images = new Map();
+  const sized = new Set();
+  const marker = 'data-fbl-photo-deferred';
+  const observer = new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting,boundingClientRect:box} of entries) {
+      const img = frames.get(target);
+      if (!img) continue;
+      if (isIntersecting || box.width<160 || box.height<100 || img.parentElement!==target) release(img);
+      else img.setAttribute(marker,'');
+    }
+  },{rootMargin:'240px'});
+
+  function release(img) {
+    const frame = images.get(img);
+    if (!frame) return;
+    observer.unobserve(frame);
+    frames.delete(frame);
+    images.delete(img);
+    img.removeAttribute(marker);
+  }
+
+  function prepare() {
+    // Read position in one batch. Hiding in-flow images would collapse the post.
+    const photos = [...pending].filter(img=>img.isConnected && img.loading==='lazy' &&
+      getComputedStyle(img).position==='absolute');
+    pending.clear();
+    for (const img of photos) {
+      const frame = img.parentElement;
+      if (!frame || frames.has(frame)) continue;
+      if (!img.currentSrc && !img.hasAttribute('sizes') && /\s\d+w(?:\s*,|\s*$)/.test(img.srcset)) {
+        img.sizes = 'auto';
+        sized.add(img);
+      }
+      frames.set(frame,img);
+      images.set(img,frame);
+      // Keep existing pictures visible until the first observation.
+      if (!img.currentSrc) img.setAttribute(marker,'');
+      observer.observe(frame);
+    }
+  }
+
+  function add(img) {
+    const link = img.closest('a[href]');
+    if (!link || link.origin!==location.origin || !/^\/photo(?:\.php)?\/?$/.test(link.pathname)) return;
+    if (!img.closest('[data-fbl-row]') || img.closest(story+','+editor+',picture,'+protectedArea)) return;
+    if (!pending.size) queueMicrotask(prepare);
+    pending.add(img);
+  }
+
+  function remove(img) {
+    pending.delete(img);
+    release(img);
+    if (sized.delete(img) && img.sizes==='auto') img.removeAttribute('sizes');
+  }
+
+  function stop() {
+    pending.clear();
+    observer.disconnect();
+    for (const img of images.keys()) remove(img);
+    for (const img of sized) remove(img);
+  }
+
+  return {add,remove,stop};
+}
+
+// The DASH worker can fetch segments without consulting HTMLVideoElement.preload.
+function videoGate(main, allowPlay) {
+  const proto = window.Worker?.prototype;
+  const original = proto && Object.getOwnPropertyDescriptor(proto,'postMessage');
+  if (!original?.writable || typeof original.value!=='function') return;
+  const send = original.value;
+  const pending = new Map();
+  let active = true;
+
+  function player(video) {
+    const box = video.closest('[data-video-id],a[href*="/videos/"]');
+    if (!box || !main.contains(box) || isProtected(video) || video.closest(story+','+editor)) return;
+    const row = box.closest(rowSelector);
+    if (!row || !classify(row)) return;
+    return box;
+  }
+
+  function matches(box,id) {
+    return box.localName==='a' ? box.origin===location.origin &&
+      box.pathname.includes('/videos/') && box.pathname.split('/').includes(id) : box.dataset.videoId===id;
+  }
+
+  function unlock(video) {
+    const item = pending.get(video);
+    if (!item) return;
+    pending.delete(video);
+    item.button.remove();
+    if (item.box.isConnected && item.box.contains(video) && matches(item.box,item.id)) {
+      send.call(item.worker,item.message);
+      return true;
+    }
+  }
+
+  function hold(worker, message, event) {
+    const id = event.videoFBID;
+    if (typeof id!=='string' || !/^\d+$/.test(id) || event.prefetchKey!==id ||
+        typeof event.playerInstanceKey!=='string' || !event.playerStateFromMain?.configFromMain ||
+        event.playerStateFromMain.configFromMain.isLivePlayback) return false;
+    const video = main.querySelector('[data-video-id="'+id+'"] video, a[href*="/videos/"][href*="/'+id+'"] video');
+    const box = video && player(video);
+    if (!box || video.readyState || !matches(box,id)) return false;
+    // A row can disappear before the next feed scan registers its video.
+    for (const prior of pending.keys()) if (!prior.isConnected) unlock(prior);
+    const copy = structuredClone(message);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('data-fbl-play','');
+    button.setAttribute('aria-label','Tải và phát video');
+    button.textContent = '▶';
+    function start(event) {
+      if (event.type==='keydown' && !['Enter',' '].includes(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.isTrusted || document.hidden || !onFeed(new URL(location.href)) ||
+          player(video)!==box || pending.get(video)?.button!==button) return;
+      if (!unlock(video)) return;
+      allowPlay(video);
+      video.play().catch(()=>{});
+    }
+    button.addEventListener('keydown',start);
+    button.addEventListener('click',start);
+    box.append(button);
+    pending.get(video)?.button.remove();
+    pending.set(video,{worker,message:copy,button,box,id});
+    return true;
+  }
+
+  function speculative(event) {
+    const info = event?.prefetchInfo;
+    return event?.type==='from_main_to_worker_prefetch' && event.groupId===undefined &&
+      typeof info?.prefetchKey==='string' && /^\d+$/.test(info.prefetchKey) &&
+      Array.isArray(info.representations) && info.representations.length>0 &&
+      info.representations.every(rep=>rep?.mimeType==='video/mp4' || rep?.mimeType==='audio/mp4');
+  }
+
+  function postMessage(message, transfer) {
+    try {
+      if (active && message?.type==='comet_video_player_nextgendash__main_to_worker' &&
+          Array.isArray(message.events) && message.events.length &&
+          (transfer===undefined || (Array.isArray(transfer) && !transfer.length)) &&
+          main.isConnected && onFeed(new URL(location.href)) && !document.querySelector(dialogSelector)) {
+        const events = message.events;
+        if (events.every(speculative) && !document.activeElement?.closest(protectedArea+','+editor+','+story)) return;
+        if (events.length===1 && events[0]?.type==='from_main_to_worker_link_player' &&
+            hold(this,message,events[0])) return;
+      }
+    } catch {
+      // Preserve the native call for unfamiliar messages and unsupported players.
+    }
+    return Reflect.apply(send,this,arguments);
+  }
+
+  Object.defineProperty(proto,'postMessage',{...original,value:postMessage});
+  function stop() {
+    active = false;
+    if (proto.postMessage===postMessage) Reflect.defineProperty(proto,'postMessage',original);
+    for (const video of pending.keys()) unlock(video);
+  }
+  return {stop,remove:unlock};
+}
+
+function mediaModule(feed, prefs, run = (_,task)=>task(), photos, gateFactory) {
   const posts = new Map();
   const videos = new Map();
   const asyncImages = new WeakSet();
@@ -418,6 +587,11 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
       if (!isIntersecting) pause(target);
     }
   }));
+
+  const gate = gateFactory?.(feed,video=>{
+    const state = videos.get(video);
+    if (state) state.intentUntil = performance.now()+10000;
+  });
 
   // Only choose an unambiguous alternate resolution of the same track.
   function preferQuality(video, state) {
@@ -480,6 +654,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
       }
       const loading = node.getAttribute('loading');
       if (loading !== 'lazy') node.setAttribute('loading','lazy');
+      if (node.localName==='img') photos?.add(node);
       return loading;
     }
     const restore = [];
@@ -500,6 +675,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
     pause(node);
     observer.observe(node);
     restore.push(() => {
+      gate?.remove(node);
       observer.unobserve(node);
       videos.delete(node);
       try { state.restoreQuality?.(); } catch { /* Track removed during a stream change. */ }
@@ -511,7 +687,10 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
 
   function restoreMedium(node, original) {
     if (node.localName === 'video') return original();
+    photos?.remove(node);
     if (asyncImages.delete(node) && node.getAttribute('decoding')==='async') node.removeAttribute('decoding');
+    // Restoring eager loading can start a request for a discarded image.
+    if (node.localName==='img' && node.isConnected===false && node.complete===false) return;
     if (original === 'lazy' || node.getAttribute('loading') !== 'lazy') return;
     if (original === null) node.removeAttribute('loading');
     else node.setAttribute('loading',original);
@@ -567,11 +746,22 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
     if (hidden) for (const video of videos.keys()) pause(video);
   }
   function stop() {
+    gate?.stop();
+    photos?.stop();
     observer.disconnect();
     for (const post of posts.keys()) remove(post);
   }
 
-  return {scan, remove, visibility, stop};
+  function quality(value) {
+    prefs = {...prefs,videoQuality:value};
+    for (const [video,state] of videos) {
+      state.checked = false;
+      try { state.restoreQuality?.(); } catch { /* The original track may be gone. */ }
+      state.restoreQuality = null;
+      if (!video.paused) preferQuality(video,state);
+    }
+  }
+  return {scan, remove, visibility, quality, stop};
 }
 
 // Only regions hidden by Lite are eligible. Do not cancel in-flight requests
@@ -758,8 +948,9 @@ function activate(main) {
       run('layout',layout);
       if (!prefs.layout) deferred?.stop();
     }
+    if (changedKeys.includes('videoQuality')) run('media',()=>media?.quality(prefs.videoQuality));
     for (const key of ['media','comments','filters','virtual','manual','background','prefetch']) {
-      if (!changedKeys.includes(key) && !(key==='media' && changedKeys.includes('videoQuality'))) continue;
+      if (!changedKeys.includes(key)) continue;
       cleaners.get(key)();
       errors.delete(key);
       if (!prefs[key]) continue;
@@ -789,7 +980,7 @@ function activate(main) {
     stopHints = startupHints(main,n=>{skippedHints+=n;});
   }
   function startMedia() {
-    media = mediaModule(main,prefs,run);
+    media = mediaModule(main,prefs,run,createPhotoManager(),videoGate);
     if (covered) media.visibility(true);
     deferred = hiddenMedia();
     if (prefs.layout) deferred.sync();

@@ -76,8 +76,9 @@ function activate(main) {
       run('layout',layout);
       if (!prefs.layout) deferred?.stop();
     }
+    if (changedKeys.includes('videoQuality')) run('media',()=>media?.quality(prefs.videoQuality));
     for (const key of ['media','comments','filters','virtual','manual','background','prefetch']) {
-      if (!changedKeys.includes(key) && !(key==='media' && changedKeys.includes('videoQuality'))) continue;
+      if (!changedKeys.includes(key)) continue;
       cleaners.get(key)();
       errors.delete(key);
       if (!prefs[key]) continue;
@@ -107,7 +108,7 @@ function activate(main) {
     stopHints = startupHints(main,n=>{skippedHints+=n;});
   }
   function startMedia() {
-    media = mediaModule(main,prefs,run);
+    media = mediaModule(main,prefs,run,createPhotoManager(),videoGate);
     if (covered) media.visibility(true);
     deferred = hiddenMedia();
     if (prefs.layout) deferred.sync();
