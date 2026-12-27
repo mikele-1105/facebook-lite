@@ -16,6 +16,17 @@ Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Fac
 4. Chọn **Dùng Facebook gốc** để gỡ các thay đổi ngay tại chỗ. Nút **Bật Lite** cho phép bật lại. Muốn gỡ hẳn, tắt script trong trình quản lý rồi tải lại.
 5. Bật kiểm tra cập nhật trong trình quản lý. `@updateURL` và `@downloadURL` trỏ tới file trên nhánh `main`. Trình quản lý kiểm tra phiên bản theo lịch riêng.
 
+## Tải trước và media từ phiên bản 0.1.4
+
+**Hạn chế tải trước khi mở trang** bật mặc định. Khi nhận diện được Home, Lite tạm kiểm tra các nhóm thẻ do Facebook chèn bằng `document.head.appendChild` cho tới khi trang tải xong. Lite bỏ thuộc tính `rel` nếu cả nhóm chỉ gồm các gợi ý `prefetch` phù hợp.
+
+- JavaScript tĩnh từ CDN Facebook có thuộc tính `crossorigin`.
+- Tài liệu cùng nguồn cho bài cá nhân, Reel hoặc liên kết cố định của bài nhóm có `as="document"`.
+
+Lite giữ nguyên nhóm có lẫn nội dung khác, thẻ `preload`, mã thực thi và yêu cầu khi người dùng mở tính năng. Chỉ phương thức của phần tử `head` trên trang hiện tại được thay tạm thời. Lite không sửa `Node.prototype`. Mở **Chẩn đoán hiệu năng** để xem số gợi ý đã bỏ qua. Bỏ qua một gợi ý không có nghĩa là tiết kiệm được một request. Trình duyệt có thể đã tải file hoặc cần dùng sau đó. Tắt tùy chọn này rồi tải lại để so sánh.
+
+Lite yêu cầu giải mã ảnh bất đồng bộ khi trang chưa chọn chế độ, gợi ý tải trễ iframe trong bài và tạm dừng xử lý bảng tin phía sau khi mở bài hoặc Reel dạng hộp thoại. Các thay đổi trang trí như thay biểu tượng bên cạnh một bộ đếm không còn buộc Lite quét lại toàn bộ bài. Facebook vẫn tự quản lý việc tải trang tiếp theo, GraphQL, nguồn video và bộ đệm.
+
 ## Bộ lọc đo thời gian từ phiên bản 0.1.3
 
 **Chặn beacon đo thời gian trang** bật mặc định. Mở **Lite** để tắt riêng bộ lọc. Bật **Chẩn đoán hiệu năng** để xem số lần chặn kể từ lúc tải tài liệu. Số này không phải số byte tiết kiệm được.
@@ -53,7 +64,7 @@ Lite chỉ tạo hộp cài đặt khi mở lần đầu. Khi bảng tin đã xu
 - Chất lượng video, phát GIF dạng ảnh, độ phân giải ảnh và giải phóng bộ đệm phụ thuộc trình duyệt và trình phát gốc. Lite không thay nguồn media. Tắt tối ưu media nếu trình phát của bạn không nhận thao tác phát.
 - Giao diện sáng/tối áp dụng cho bảng tin và cài đặt Lite. Hộp thoại, phần đầu trang và Messenger có thể dùng chủ đề Facebook. Bật **Chẩn đoán hiệu năng** để xem số bài, số mục bị ẩn và module bị tắt do lỗi.
 - Script lưu tùy chọn trong `localStorage` của Facebook với khóa `facebook-lite-settings-v1`. Không đọc cookie hay token, không xuất nội dung bài viết hay tin nhắn, không gửi telemetry. Để bảo vệ bản nháp, Lite chỉ theo dõi phần tử soạn thảo đã nhận sự kiện nhập liệu. Facebook và trình quản lý userscript vẫn hoạt động theo thiết lập của bạn.
-- Bộ lọc chỉ nhắm đến một loại beacon. Chưa có cơ sở để hứa hẹn giảm đáng kể CPU, RAM hoặc tổng lưu lượng. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
+- Bộ lọc đo thời gian chỉ nhắm đến một loại beacon. Chưa có cơ sở để hứa hẹn giảm đáng kể CPU, RAM hoặc tổng lưu lượng. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
 
 ## Phát triển
 

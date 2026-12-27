@@ -1,11 +1,11 @@
 {
   "name": "facebook-lite",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "scripts": {
     "build": "node build.cjs",
     "test": "npm run build && node --test test/*.test.cjs",
-    "smoke": "npm run build && node test/startup.cjs && node test/smoke.cjs && node test/regression.cjs && node test/overlays.cjs && node test/network.cjs && node test/telemetry.cjs",
+    "smoke": "npm run build && node test/startup.cjs && node test/smoke.cjs && node test/regression.cjs && node test/overlays.cjs && node test/network.cjs && node test/telemetry.cjs && node test/prefetch.cjs",
     "benchmark": "npm run build && node test/benchmark.cjs",
     "background": "npm run build && node test/background.cjs",
     "recycle": "npm run build && node test/recycle.cjs"

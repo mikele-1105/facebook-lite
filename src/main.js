@@ -16,7 +16,7 @@ function activate(main) {
   style.textContent = FEED_CSS;
   document.head.append(style);
   let virtual, media, deferred, sidebar, frame = 0, toolbar, mounted = false;
-  let first, paused = false;
+  let first, paused = false, covered = false, stopHints, skippedHints = 0;
 
   const edited = new WeakSet();
   function trackInput(event) {
@@ -38,7 +38,7 @@ function activate(main) {
       if (row.hasAttribute('data-fbl-hidden') || pending.has(row)) hidden++;
       else if (renderedRow(row)) rendered++;
     }
-    return { posts:rows.size, hidden, rendered, blocked:telemetry.count(), errors:[...errors] };
+    return { posts:rows.size, hidden, rendered, blocked:telemetry.count(), skippedHints, errors:[...errors] };
   }
   function refresh() {
     if (pending.size) {
@@ -76,11 +76,12 @@ function activate(main) {
       run('layout',layout);
       if (!prefs.layout) deferred?.stop();
     }
-    for (const key of ['media','comments','filters','virtual','manual','background']) {
+    for (const key of ['media','comments','filters','virtual','manual','background','prefetch']) {
       if (!changedKeys.includes(key) && !(key==='media' && changedKeys.includes('videoQuality'))) continue;
       cleaners.get(key)();
       errors.delete(key);
       if (!prefs[key]) continue;
+      if (key==='prefetch') run(key,startHints);
       if (key==='media') run(key,()=>{
         startMedia();
         for (const row of rows) media.scan(row);
@@ -102,8 +103,12 @@ function activate(main) {
     row.setAttribute('data-fbl-pending','');
     pending.add(row);
   }
+  function startHints() {
+    stopHints = startupHints(main,n=>{skippedHints+=n;});
+  }
   function startMedia() {
     media = mediaModule(main,prefs,run);
+    if (covered) media.visibility(true);
     deferred = hiddenMedia();
     if (prefs.layout) deferred.sync();
   }
@@ -209,6 +214,15 @@ function activate(main) {
     changed.add(node);
     if (!frame) frame = requestAnimationFrame(()=>flush());
   }
+  // Plain presentation wrappers around counters do not change filters, controls or media.
+  const rowSignals = 'img,video,iframe,a,button,h2,[role],[aria-label],[data-ad-rendering-role],'+
+    '[data-pagelet],[data-virtualized],[contenteditable],textarea,[aria-modal]';
+  function affectsRow(nodes) {
+    for (const node of nodes) {
+      if (node.nodeType===1 && (node.matches(rowSignals) || node.querySelector(rowSignals))) return true;
+    }
+    return false;
+  }
   const observer = new MutationObserver(records=>{
     let layoutChanged = false;
     for (const record of records) {
@@ -219,6 +233,8 @@ function activate(main) {
           !target.matches('h2,[role=heading]')) continue;
       const known = target.closest('[data-fbl-row]');
       if (known && changed.has(known)) continue;
+      if (known && record.type==='childList' && !target.matches('h2,[role=heading]') &&
+          !affectsRow(record.addedNodes) && !affectsRow(record.removedNodes)) continue;
       if (target.closest(protectedArea)) continue;
       const row = known || target.closest(rowSelector);
       if (!row && target.closest(story)) storiesChanged = true;
@@ -244,9 +260,11 @@ function activate(main) {
     observer.observe(main,{childList:true, subtree:true, attributeFilter:['aria-expanded']});
   }
   function visibility() {
-    run('media',()=>media.visibility(document.hidden));
+    const inactive = document.hidden || covered;
+    run('media',()=>media.visibility(inactive));
     run('background',()=>{
-      paused = document.hidden;
+      if (paused===inactive) return;
+      paused = inactive;
       main.toggleAttribute('data-fbl-idle',paused);
       if (paused) {
         observer.disconnect();
@@ -266,6 +284,7 @@ function activate(main) {
     main.removeEventListener('click',showComments,true);
     for (const row of rows) clearComments(row);
   });
+  cleaners.set('prefetch',()=>stopHints?.());
   cleaners.set('manual',release);
   cleaners.set('virtual',()=>{virtual?.();virtual=null;});
   cleaners.set('media',()=>{deferred?.stop();deferred=null;media?.stop();media=null;tracked.clear();});
@@ -276,6 +295,7 @@ function activate(main) {
   });
   function mount() {
     mounted = true;
+    run('prefetch',startHints);
     run('layout',layout);
     run('virtual',()=>{virtual=virtualModule(main);});
     run('media',startMedia);
@@ -306,6 +326,9 @@ function activate(main) {
     detail(value) {
       const host = document.getElementById('facebook-lite-settings');
       if (host) host.hidden = value;
+      if (covered===value) return;
+      covered=value;
+      if (mounted) visibility();
     },
     refreshLayout() { if (mounted) run('layout',layout); },
     stop() { teardown(); toolbar(); style.remove(); }

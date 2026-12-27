@@ -54,11 +54,13 @@ async function navigation(browser) {
         document.body.append(document.querySelector('#detail-template').content.cloneNode(true));
       });
       await checkDetail(page);
+      assert.equal(await page.locator('main[data-fbl-idle]').count(),1);
       assert.equal(await page.locator(host+' #open').isVisible(),false);
       await intact(route);
       await page.goBack();
       await page.locator('#detail').waitFor({state:'detached'});
       await intact('/');
+      assert.equal(await page.locator('[data-fbl-idle]').count(),0);
       assert.equal(await page.locator(host+' #open').isVisible(),true);
     }
     await page.evaluate(()=>window.fixture.route('/groups/456/'));

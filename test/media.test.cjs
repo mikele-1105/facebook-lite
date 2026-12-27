@@ -140,3 +140,17 @@ test('releases lazy images on detachment and leaves pre-existing lazy loading in
   module.stop();
   assert.equal(lazy.attrs.loading,'lazy');
 });
+
+test('async decode is reversible and respects explicit site preferences',()=>{
+  const {post,module,img}=setup();
+  const explicit=medium('img',{decoding:'sync'});
+  const updated=medium('img');
+  post.nodes=[img,explicit,updated];
+  module.scan(post);
+  assert.equal(img.attrs.decoding,'async');
+  assert.equal(explicit.attrs.decoding,'sync');
+  updated.attrs.decoding='sync';
+  module.stop();
+  assert.equal(img.attrs.decoding,undefined);
+  assert.equal(updated.attrs.decoding,'sync');
+});

@@ -22,8 +22,20 @@ async function mutationCases(browser) {
     image.loading='eager';
     chat.append(image);
     outer.firstElementChild.append(chat);
+    for (const id of ['embedded','eager','dialog-frame','invisible']) {
+      const frame=document.createElement('iframe');
+      frame.id=id;
+      frame.src='about:blank';
+      if (id==='eager') frame.loading='eager';
+      if (id==='invisible') frame.hidden=true;
+      (id==='dialog-frame'?chat:outer.firstElementChild).append(frame);
+    }
   });
   await page.waitForSelector('[data-fbl-collapsed]',{state:'attached'});
+  await page.waitForSelector('#embedded[loading=lazy]',{state:'attached'});
+  assert.equal(await page.locator('#eager').getAttribute('loading'),'eager');
+  assert.equal(await page.locator('#dialog-frame').getAttribute('loading'),null);
+  assert.equal(await page.locator('#invisible').getAttribute('loading'),null);
   assert.equal(await page.locator(slot+' [role=dialog] img').getAttribute('loading'),'eager');
   await page.evaluate(()=>{
     const box=document.querySelector('[data-index="0"] [data-virtualized]');
@@ -54,6 +66,7 @@ async function mutationCases(browser) {
   await host.locator('input[name=comments]').check();
   assert.ok(await page.locator('[data-fbl-picker]').count()>0);
   await host.locator('input[name=media]').uncheck();
+  assert.equal(await page.locator('#embedded').getAttribute('loading'),null);
   assert.equal(await page.locator('video').getAttribute('preload'),'auto');
   await host.locator('input[name=media]').check();
   assert.equal(await page.locator('video').getAttribute('preload'),'none');

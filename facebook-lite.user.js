@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Facebook Lite
 // @namespace    local.facebook-lite
-// @version      0.1.3
+// @version      0.1.4
 // @description  Bảng tin Facebook một cột, giữ Messenger và các nút tương tác gốc.
 // @updateURL    https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
 // @downloadURL  https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
@@ -96,9 +96,10 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     debug.append(readings, button('read-stats', 'Cập nhật số liệu', updateStats));
     function updateStats() {
       if (!current.debug || !dialog.open) return;
-      const { posts, rendered, hidden, blocked, errors } = stats();
+      const { posts, rendered, hidden, blocked, skippedHints, errors } = stats();
       const summary = element('p', posts + ' bài · ' + rendered + ' đang hiển thị · ' + hidden + ' đã ẩn');
       readings.replaceChildren(summary,element('p','Đã chặn '+blocked+' beacon đo thời gian trong lần tải trang này.'));
+      readings.append(element('p','Đã bỏ qua '+skippedHints+' gợi ý tải trước.'));
       if (errors.length) readings.append(element('p', 'Đã tắt do lỗi (' + errors.join(', ') + ')'));
     }
 
@@ -155,6 +156,7 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     toggle('comments', 'Thu gọn bình luận');
     toggle('manual', 'Làm mới thủ công');
     toggle('background', 'Giảm hoạt động khi chạy nền');
+    toggle('prefetch', 'Hạn chế tải trước khi mở trang');
     toggle('telemetry', 'Chặn beacon đo thời gian trang');
     toggle('debug', 'Chẩn đoán hiệu năng');
     content.append(debug);
@@ -187,7 +189,7 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
 
 const defaults = Object.freeze({
   enabled:true, layout:true, filters:true, virtual:true, media:true, background:true,
-  manual:true, comments:true, telemetry:true, debug:false, width:680, density:'normal', theme:'system', videoQuality:'720'
+  manual:true, comments:true, telemetry:true, prefetch:true, debug:false, width:680, density:'normal', theme:'system', videoQuality:'720'
 });
 const storageKey = 'facebook-lite-settings-v1';
 const options = { density:['compact','normal','comfortable'], theme:['system','light','dark'],
@@ -351,9 +353,54 @@ function timingBeaconFilter() {
   return {sync, count:()=>blocked};
 }
 
+// On Home the boot loader appends batches of speculative hints to head.
+// A MutationObserver runs after the browser has already started those requests.
+function optionalHint(link) {
+  if (link.localName!=='link' || link.rel!=='prefetch' || link.onload || link.onerror ||
+      !link.hasAttribute('href') || link.hasAttribute('media') || link.hasAttribute('integrity')) return false;
+  const url = new URL(link.href);
+  if (url.protocol!=='https:' || url.username || url.password) return false;
+  const kind = link.getAttribute('as');
+  if (kind==='document') return url.origin===location.origin && isDetailRoute(url);
+  return (!kind || kind==='script') && link.hasAttribute('crossorigin') &&
+    /^static\.[a-z0-9-]+\.fbcdn\.net$/.test(url.hostname) &&
+    url.pathname.startsWith('/rsrc.php/') && url.pathname.endsWith('.js');
+}
+
+function startupHints(main, count) {
+  const head = document.head;
+  if (document.readyState==='complete' || !head || Object.hasOwn(head,'appendChild') || !onFeed(new URL(location.href))) return;
+  const append = head.appendChild;
+  let active = true;
+  function appendChild(node) {
+    if (active && this===head && node?.nodeType===11 && node.firstElementChild?.rel==='prefetch' &&
+        main.isConnected && document.readyState!=='complete' && onFeed(new URL(location.href))) {
+      try {
+        const links = Array.from(node.children);
+        if (links.every(optionalHint)) {
+          for (const link of links) link.removeAttribute('rel');
+          count(links.length);
+        }
+      } catch {
+        // Let the browser handle an unfamiliar resource hint.
+      }
+    }
+    return Reflect.apply(append,this,arguments);
+  }
+  function stop() {
+    active = false;
+    window.removeEventListener('load',stop);
+    if (head.appendChild===appendChild) Reflect.deleteProperty(head,'appendChild');
+  }
+  Object.defineProperty(head,'appendChild',{value:appendChild, configurable:true, writable:true});
+  window.addEventListener('load',stop,{once:true});
+  return stop;
+}
+
 function mediaModule(feed, prefs, run = (_,task)=>task()) {
   const posts = new Map();
   const videos = new Map();
+  const asyncImages = new WeakSet();
   let hidden = document.hidden;
 
   function pause(video) {
@@ -426,7 +473,11 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
 
   function manage(post, node) {
-    if (node.localName === 'img') {
+    if (node.localName !== 'video') {
+      if (node.localName==='img' && node.getAttribute('decoding')===null) {
+        node.setAttribute('decoding','async');
+        asyncImages.add(node);
+      }
       const loading = node.getAttribute('loading');
       if (loading !== 'lazy') node.setAttribute('loading','lazy');
       return loading;
@@ -460,6 +511,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
 
   function restoreMedium(node, original) {
     if (node.localName === 'video') return original();
+    if (asyncImages.delete(node) && node.getAttribute('decoding')==='async') node.removeAttribute('decoding');
     if (original === 'lazy' || node.getAttribute('loading') !== 'lazy') return;
     if (original === null) node.removeAttribute('loading');
     else node.setAttribute('loading',original);
@@ -477,7 +529,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
   function scan(post) {
     if (isProtected(post)) return remove(post);
-    const next = post.querySelectorAll('video,img');
+    const next = post.querySelectorAll('video,img,iframe');
     if (!next.length) return remove(post);
     const entry = posts.get(post) || { media:new Map(), listening:false };
     posts.set(post, entry);
@@ -492,6 +544,8 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
     for (const node of next) {
       if (!media.has(node)) {
         if (isProtected(node)) continue;
+        if (node.localName==='iframe' && (!node.hasAttribute('src') || node.hasAttribute('srcdoc') ||
+            node.getAttribute('loading')==='eager' || node.hidden)) continue;
         media.set(node, manage(post, node));
       }
       if (node.localName === 'video') hasVideo = true;
@@ -644,7 +698,7 @@ function activate(main) {
   style.textContent = FEED_CSS;
   document.head.append(style);
   let virtual, media, deferred, sidebar, frame = 0, toolbar, mounted = false;
-  let first, paused = false;
+  let first, paused = false, covered = false, stopHints, skippedHints = 0;
 
   const edited = new WeakSet();
   function trackInput(event) {
@@ -666,7 +720,7 @@ function activate(main) {
       if (row.hasAttribute('data-fbl-hidden') || pending.has(row)) hidden++;
       else if (renderedRow(row)) rendered++;
     }
-    return { posts:rows.size, hidden, rendered, blocked:telemetry.count(), errors:[...errors] };
+    return { posts:rows.size, hidden, rendered, blocked:telemetry.count(), skippedHints, errors:[...errors] };
   }
   function refresh() {
     if (pending.size) {
@@ -704,11 +758,12 @@ function activate(main) {
       run('layout',layout);
       if (!prefs.layout) deferred?.stop();
     }
-    for (const key of ['media','comments','filters','virtual','manual','background']) {
+    for (const key of ['media','comments','filters','virtual','manual','background','prefetch']) {
       if (!changedKeys.includes(key) && !(key==='media' && changedKeys.includes('videoQuality'))) continue;
       cleaners.get(key)();
       errors.delete(key);
       if (!prefs[key]) continue;
+      if (key==='prefetch') run(key,startHints);
       if (key==='media') run(key,()=>{
         startMedia();
         for (const row of rows) media.scan(row);
@@ -730,8 +785,12 @@ function activate(main) {
     row.setAttribute('data-fbl-pending','');
     pending.add(row);
   }
+  function startHints() {
+    stopHints = startupHints(main,n=>{skippedHints+=n;});
+  }
   function startMedia() {
     media = mediaModule(main,prefs,run);
+    if (covered) media.visibility(true);
     deferred = hiddenMedia();
     if (prefs.layout) deferred.sync();
   }
@@ -837,6 +896,15 @@ function activate(main) {
     changed.add(node);
     if (!frame) frame = requestAnimationFrame(()=>flush());
   }
+  // Plain presentation wrappers around counters do not change filters, controls or media.
+  const rowSignals = 'img,video,iframe,a,button,h2,[role],[aria-label],[data-ad-rendering-role],'+
+    '[data-pagelet],[data-virtualized],[contenteditable],textarea,[aria-modal]';
+  function affectsRow(nodes) {
+    for (const node of nodes) {
+      if (node.nodeType===1 && (node.matches(rowSignals) || node.querySelector(rowSignals))) return true;
+    }
+    return false;
+  }
   const observer = new MutationObserver(records=>{
     let layoutChanged = false;
     for (const record of records) {
@@ -847,6 +915,8 @@ function activate(main) {
           !target.matches('h2,[role=heading]')) continue;
       const known = target.closest('[data-fbl-row]');
       if (known && changed.has(known)) continue;
+      if (known && record.type==='childList' && !target.matches('h2,[role=heading]') &&
+          !affectsRow(record.addedNodes) && !affectsRow(record.removedNodes)) continue;
       if (target.closest(protectedArea)) continue;
       const row = known || target.closest(rowSelector);
       if (!row && target.closest(story)) storiesChanged = true;
@@ -872,9 +942,11 @@ function activate(main) {
     observer.observe(main,{childList:true, subtree:true, attributeFilter:['aria-expanded']});
   }
   function visibility() {
-    run('media',()=>media.visibility(document.hidden));
+    const inactive = document.hidden || covered;
+    run('media',()=>media.visibility(inactive));
     run('background',()=>{
-      paused = document.hidden;
+      if (paused===inactive) return;
+      paused = inactive;
       main.toggleAttribute('data-fbl-idle',paused);
       if (paused) {
         observer.disconnect();
@@ -894,6 +966,7 @@ function activate(main) {
     main.removeEventListener('click',showComments,true);
     for (const row of rows) clearComments(row);
   });
+  cleaners.set('prefetch',()=>stopHints?.());
   cleaners.set('manual',release);
   cleaners.set('virtual',()=>{virtual?.();virtual=null;});
   cleaners.set('media',()=>{deferred?.stop();deferred=null;media?.stop();media=null;tracked.clear();});
@@ -904,6 +977,7 @@ function activate(main) {
   });
   function mount() {
     mounted = true;
+    run('prefetch',startHints);
     run('layout',layout);
     run('virtual',()=>{virtual=virtualModule(main);});
     run('media',startMedia);
@@ -934,6 +1008,9 @@ function activate(main) {
     detail(value) {
       const host = document.getElementById('facebook-lite-settings');
       if (host) host.hidden = value;
+      if (covered===value) return;
+      covered=value;
+      if (mounted) visibility();
     },
     refreshLayout() { if (mounted) run('layout',layout); },
     stop() { teardown(); toolbar(); style.remove(); }

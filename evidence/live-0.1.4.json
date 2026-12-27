@@ -1,0 +1,474 @@
+{
+  "platform": "macOS",
+  "method": "Chrome DevTools initScript",
+  "sha256": {
+    "0.1.4": "760a2fb2f6d425f55d22e27733d8e562f4e24a0cd7dd6c7efda5669007a152d9",
+    "0.1.3": "9d5cc69c93349dda74606dbd60b1a3a3a22c6562f99522a811997ea8d2356254"
+  },
+  "sampleOrder": [
+    "beforeScroll",
+    "afterScroll",
+    "afterIdle"
+  ],
+  "samples": [
+    {
+      "version": "0.1.3",
+      "resources": {
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 92,
+        "jsBytes": 510631,
+        "media": 304,
+        "mediaBytes": 13166832,
+        "asyncImages": 0
+      },
+      "beforeScrollMs": 10622,
+      "scrollMs": 16158,
+      "scrollPx": 20000,
+      "idleMs": 5216,
+      "cpuSec": [
+        2.81,
+        7.1,
+        0.65
+      ],
+      "rssMiB": [
+        721,
+        919,
+        911
+      ],
+      "heapMiB": [
+        89,
+        209,
+        122
+      ],
+      "scrollLongTasks": 2,
+      "frameGaps": 8,
+      "frames": 1904,
+      "entries": [
+        189,
+        485,
+        485
+      ],
+      "transferBytes": [
+        2439513,
+        14872813,
+        14872813
+      ],
+      "zeroTransferEntries": 202,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 16,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.4",
+      "resources": {
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 99,
+        "jsBytes": 530762,
+        "media": 289,
+        "mediaBytes": 15505109,
+        "asyncImages": 12
+      },
+      "beforeScrollMs": 10627,
+      "scrollMs": 16193,
+      "scrollPx": 20000,
+      "idleMs": 5253,
+      "cpuSec": [
+        3.25,
+        7.9,
+        0.57
+      ],
+      "rssMiB": [
+        680,
+        1164,
+        1170
+      ],
+      "heapMiB": [
+        85,
+        165,
+        178
+      ],
+      "scrollLongTasks": 1,
+      "frameGaps": 5,
+      "frames": 1901,
+      "entries": [
+        182,
+        476,
+        498
+      ],
+      "transferBytes": [
+        2486651,
+        16381634,
+        18014171
+      ],
+      "zeroTransferEntries": 177,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 23,
+      "rendererExited": false
+    },
+    {
+      "version": "native",
+      "resources": {
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 100,
+        "jsBytes": 1810725,
+        "media": 283,
+        "mediaBytes": 15348694,
+        "asyncImages": 0
+      },
+      "beforeScrollMs": 10626,
+      "scrollMs": 16247,
+      "scrollPx": 19599,
+      "idleMs": 5235,
+      "cpuSec": [
+        3.34,
+        7.53,
+        0.91
+      ],
+      "rssMiB": [
+        841,
+        1120,
+        1098
+      ],
+      "heapMiB": [
+        100,
+        262,
+        134
+      ],
+      "scrollLongTasks": 1,
+      "frameGaps": 8,
+      "frames": 1888,
+      "entries": [
+        192,
+        475,
+        500
+      ],
+      "transferBytes": [
+        3434717,
+        17587300,
+        19131361
+      ],
+      "zeroTransferEntries": 180,
+      "qmCalls": 1,
+      "qmRequests": 1,
+      "qmTransferBytes": 406,
+      "graphQL": 21,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.4",
+      "resources": {
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 94,
+        "jsBytes": 160295,
+        "media": 273,
+        "mediaBytes": 15136176,
+        "asyncImages": 24
+      },
+      "beforeScrollMs": 10630,
+      "scrollMs": 16186,
+      "scrollPx": 18416,
+      "idleMs": 5226,
+      "cpuSec": [
+        3.32,
+        7.58,
+        0.84
+      ],
+      "rssMiB": [
+        1042,
+        1130,
+        1122
+      ],
+      "heapMiB": [
+        90,
+        205,
+        156
+      ],
+      "scrollLongTasks": 2,
+      "frameGaps": 10,
+      "frames": 1888,
+      "entries": [
+        181,
+        456,
+        470
+      ],
+      "transferBytes": [
+        2098690,
+        16570167,
+        17238990
+      ],
+      "zeroTransferEntries": 183,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 22,
+      "rendererExited": false
+    },
+    {
+      "version": "native",
+      "resources": {
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 101,
+        "jsBytes": 1594782,
+        "media": 251,
+        "mediaBytes": 13510330,
+        "asyncImages": 0
+      },
+      "beforeScrollMs": 10625,
+      "scrollMs": 16112,
+      "scrollPx": 18397,
+      "idleMs": 5263,
+      "cpuSec": [
+        2.94,
+        7.73,
+        0.96
+      ],
+      "rssMiB": [
+        985,
+        1129,
+        1160
+      ],
+      "heapMiB": [
+        118,
+        206,
+        221
+      ],
+      "scrollLongTasks": 2,
+      "frameGaps": 8,
+      "frames": 1872,
+      "entries": [
+        185,
+        449,
+        459
+      ],
+      "transferBytes": [
+        4616306,
+        15305123,
+        16939576
+      ],
+      "zeroTransferEntries": 193,
+      "qmCalls": 1,
+      "qmRequests": 1,
+      "qmTransferBytes": 406,
+      "graphQL": 19,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.3",
+      "resources": {
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 104,
+        "jsBytes": 13827,
+        "media": 224,
+        "mediaBytes": 11826333,
+        "asyncImages": 0
+      },
+      "beforeScrollMs": 10628,
+      "scrollMs": 16119,
+      "scrollPx": 17942,
+      "idleMs": 5248,
+      "cpuSec": [
+        2.92,
+        7.26,
+        0.46
+      ],
+      "rssMiB": [
+        924,
+        1110,
+        1093
+      ],
+      "heapMiB": [
+        139,
+        166,
+        159
+      ],
+      "scrollLongTasks": 4,
+      "frameGaps": 13,
+      "frames": 1863,
+      "entries": [
+        193,
+        426,
+        426
+      ],
+      "transferBytes": [
+        2995128,
+        13458278,
+        13458278
+      ],
+      "zeroTransferEntries": 171,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 18,
+      "rendererExited": false
+    },
+    {
+      "version": "native",
+      "resources": {
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 101,
+        "jsBytes": 0,
+        "media": 254,
+        "mediaBytes": 12845023,
+        "asyncImages": 0
+      },
+      "beforeScrollMs": 10629,
+      "scrollMs": 16125,
+      "scrollPx": 19252,
+      "idleMs": 5239,
+      "cpuSec": [
+        3.2,
+        7.55,
+        0.49
+      ],
+      "rssMiB": [
+        774,
+        1217,
+        1203
+      ],
+      "heapMiB": [
+        85,
+        268,
+        262
+      ],
+      "scrollLongTasks": 3,
+      "frameGaps": 11,
+      "frames": 1867,
+      "entries": [
+        192,
+        454,
+        454
+      ],
+      "transferBytes": [
+        3209681,
+        14530829,
+        14530829
+      ],
+      "zeroTransferEntries": 199,
+      "qmCalls": 1,
+      "qmRequests": 1,
+      "qmTransferBytes": 406,
+      "graphQL": 18,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.3",
+      "resources": {
+        "linked": 5,
+        "inert": 0,
+        "requested": 6,
+        "script": 102,
+        "jsBytes": 0,
+        "media": 279,
+        "mediaBytes": 13259457,
+        "asyncImages": 0
+      },
+      "beforeScrollMs": 10624,
+      "scrollMs": 16106,
+      "scrollPx": 20000,
+      "idleMs": 5269,
+      "cpuSec": [
+        3.18,
+        8.18,
+        0.48
+      ],
+      "rssMiB": [
+        902,
+        1364,
+        1354
+      ],
+      "heapMiB": [
+        109,
+        296,
+        292
+      ],
+      "scrollLongTasks": 4,
+      "frameGaps": 14,
+      "frames": 1838,
+      "entries": [
+        189,
+        484,
+        490
+      ],
+      "transferBytes": [
+        1767717,
+        14806505,
+        15184255
+      ],
+      "zeroTransferEntries": 212,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 19,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.4",
+      "resources": {
+        "linked": 0,
+        "inert": 5,
+        "requested": 1,
+        "script": 101,
+        "jsBytes": 536392,
+        "media": 304,
+        "mediaBytes": 16293607,
+        "asyncImages": 24
+      },
+      "beforeScrollMs": 10625,
+      "scrollMs": 16224,
+      "scrollPx": 16947,
+      "idleMs": 5255,
+      "cpuSec": [
+        3.03,
+        8.05,
+        1.18
+      ],
+      "rssMiB": [
+        875,
+        1252,
+        1226
+      ],
+      "heapMiB": [
+        85,
+        229,
+        161
+      ],
+      "scrollLongTasks": 1,
+      "frameGaps": 9,
+      "frames": 1890,
+      "entries": [
+        175,
+        459,
+        524
+      ],
+      "transferBytes": [
+        2213053,
+        14853071,
+        18969586
+      ],
+      "zeroTransferEntries": 183,
+      "qmCalls": 1,
+      "qmRequests": 0,
+      "qmTransferBytes": 0,
+      "graphQL": 21,
+      "rendererExited": false
+    }
+  ]
+}

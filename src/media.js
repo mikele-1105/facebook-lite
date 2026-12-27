@@ -1,6 +1,7 @@
 function mediaModule(feed, prefs, run = (_,task)=>task()) {
   const posts = new Map();
   const videos = new Map();
+  const asyncImages = new WeakSet();
   let hidden = document.hidden;
 
   function pause(video) {
@@ -73,7 +74,11 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
 
   function manage(post, node) {
-    if (node.localName === 'img') {
+    if (node.localName !== 'video') {
+      if (node.localName==='img' && node.getAttribute('decoding')===null) {
+        node.setAttribute('decoding','async');
+        asyncImages.add(node);
+      }
       const loading = node.getAttribute('loading');
       if (loading !== 'lazy') node.setAttribute('loading','lazy');
       return loading;
@@ -107,6 +112,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
 
   function restoreMedium(node, original) {
     if (node.localName === 'video') return original();
+    if (asyncImages.delete(node) && node.getAttribute('decoding')==='async') node.removeAttribute('decoding');
     if (original === 'lazy' || node.getAttribute('loading') !== 'lazy') return;
     if (original === null) node.removeAttribute('loading');
     else node.setAttribute('loading',original);
@@ -124,7 +130,7 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
   function scan(post) {
     if (isProtected(post)) return remove(post);
-    const next = post.querySelectorAll('video,img');
+    const next = post.querySelectorAll('video,img,iframe');
     if (!next.length) return remove(post);
     const entry = posts.get(post) || { media:new Map(), listening:false };
     posts.set(post, entry);
@@ -139,6 +145,8 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
     for (const node of next) {
       if (!media.has(node)) {
         if (isProtected(node)) continue;
+        if (node.localName==='iframe' && (!node.hasAttribute('src') || node.hasAttribute('srcdoc') ||
+            node.getAttribute('loading')==='eager' || node.hidden)) continue;
         media.set(node, manage(post, node));
       }
       if (node.localName === 'video') hasVideo = true;

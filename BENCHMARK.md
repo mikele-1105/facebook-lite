@@ -1,3 +1,66 @@
+# Kiểm thử Facebook Lite 0.1.4
+
+## Facebook thật
+
+Bản so sánh là 0.1.3. Bản 0.1.4 có SHA-256 `760a2fb2f6d425f55d22e27733d8e562f4e24a0cd7dd6c7efda5669007a152d9`. [Chín lượt đo](evidence/live-0.1.4.json) dùng cùng phiên Facebook đã đăng nhập trên Chrome macOS. Chrome DevTools nạp mã bằng `initScript`. Chạy từng tab riêng theo thứ tự luân phiên. Mỗi lượt đợi ít nhất 10,5 giây, cuộn 40 bước 500 px cách nhau 400 ms rồi nghỉ 5 giây. Quãng đường thực tế có thể ngắn hơn do Facebook tự điều chỉnh vị trí cuộn.
+
+### Kết quả
+
+**Giảm tải trước JavaScript, chưa thấy giảm tổng CPU, RAM hoặc lưu lượng.** Trên cả ba lượt 0.1.4, 5 thẻ gợi ý tải trước script tĩnh được vô hiệu hóa. Chrome vẫn ghi nhận một mục tải trùng nhóm URL đó. Mỗi lượt của hai cấu hình đối chứng có 5 thẻ và 6 mục tải trùng nhóm URL. Số gợi ý đã bỏ qua không tương đương số file tải từ mạng.
+
+| Trung vị của 3 lượt mỗi cấu hình | Gốc | 0.1.3 | 0.1.4 |
+| --- | ---: | ---: | ---: |
+| CPU trước khi cuộn | 3,20 s | 2,92 s | 3,25 s |
+| CPU khi cuộn khoảng 16 giây | 7,55 s | 7,26 s | 7,90 s |
+| CPU nghỉ khoảng 5 giây | 0,91 s | 0,48 s | 0,84 s |
+| RSS trước khi cuộn | 841 MiB | 902 MiB | 875 MiB |
+| RSS ngay sau khi cuộn | 1.129 MiB | 1.110 MiB | 1.164 MiB |
+| RSS sau khi nghỉ | 1.160 MiB | 1.093 MiB | 1.170 MiB |
+| Heap JS ngay sau khi cuộn | 262 MiB | 209 MiB | 205 MiB |
+| Khoảng giữa hai khung trên 33,4 ms | 8 | 13 | 9 |
+| Mục Resource Timing | 459 | 485 | 498 |
+| Mục JavaScript | 101 | 102 | 99 |
+| Mục media | 254 | 279 | 289 |
+| Mục GraphQL | 19 | 18 | 22 |
+| Dung lượng media | 12,88 MiB | 12,56 MiB | 14,79 MiB |
+| Tổng transferSize | 16,15 MiB | 14,18 MiB | 17,18 MiB |
+| Khoảng dao động tổng transferSize | 13,86 đến 18,25 MiB | 12,83 đến 14,48 MiB | 16,44 đến 18,09 MiB |
+
+Ở 0.1.4, sau khi cuộn và nghỉ có 12, 24 và 24 ảnh trong bài mang thuộc tính `decoding="async"`. Không có bằng chứng rằng trình duyệt đã tiết kiệm byte từ tùy chọn giải mã này. Trong quá trình khảo sát ban đầu, các thẻ tải trước ảnh có thể nằm ngay dưới `body`, chưa xác định được bài nào sẽ dùng chúng. Lite không chặn các thẻ này hoặc nguồn video. Chỉ kiểm thử việc bỏ gợi ý tải trước tài liệu bài viết và Reel trên trang giả lập.
+
+Chrome sử dụng lại cùng một tiến trình render trong 9 lượt. RSS đo cả bộ nhớ đã giữ lại, không thể quy cho riêng tab. Số request GraphQL và lượng media của bản mới cao hơn bản cũ trong các mẫu này. Dữ liệu hiện có chưa phân biệt được chi phí của mã với khác biệt nội dung bảng tin. Không so sánh số tuyệt đối với các lần đo trong các phiên trước.
+
+### Cách đọc số liệu
+
+- Đo CPU tích lũy và RSS bằng `ps` trên tiến trình render được xác định qua thay đổi CPU và RAM khi mở tab. Không tính toàn trình duyệt hoặc GPU. Các mảng trong JSON ghi ba mốc trước khi cuộn, sau khi cuộn và sau khi nghỉ. CPU tính riêng từng giai đoạn. Số mục tài nguyên và dung lượng cộng dồn từ lúc mở trang.
+- `transferSize` là ước lượng phản hồi theo Resource Timing của tài liệu chính. Cache và quyền đọc thông tin khác nguồn có thể làm một số mục trả về 0. Không tính byte tải lên hoặc lưu lượng WebSocket. Phân nhóm theo đuôi đường dẫn trước phần truy vấn. Nhóm JavaScript dùng `.js`, nhóm media dùng `.jpg`, `.jpeg`, `.webp`, `.png`, `.avif`, `.mp4`, `.m4s` và `.gif`. Các tài nguyên thiếu đuôi tương ứng chỉ được tính vào tổng.
+- Trong `resources`, `linked` đếm gợi ý tải trước script tĩnh còn `rel=prefetch`. `inert` đếm thẻ tương ứng có `crossorigin` và không có `rel`. `requested` đếm mục Resource Timing trùng URL với một trong các thẻ này, kể cả tải thực thi. Số này có thể lớn hơn số URL. Không ghi lại URL hoặc nội dung tài khoản.
+- Các lượt có bài viết, quảng cáo, video và trạng thái cache khác nhau. Chỉ đo các thao tác đọc và cuộn. Việc thấy nút Messenger, nút thông báo và các request GraphQL không xác minh được việc gửi nhận theo thời gian thực.
+
+## So sánh trên cùng dữ liệu giả lập
+
+Chạy sau khi cài môi trường theo [README](README.md#phát-triển).
+
+```sh
+npm run build
+mkdir -p test-results
+git show 4a7af75:facebook-lite.user.js > test-results/baseline-013.user.js
+node test/mutations.cjs test-results/baseline-013.user.js
+```
+
+[Thử nghiệm trên Chromium](test/mutations.cjs) thay bộ đếm có thẻ trang trí 24 lần cho 40 bài, thêm và gỡ 6 ảnh. Đếm số truy vấn media trên toàn bộ từng bài sau lần quét đầu, bao gồm lúc cập nhật ảnh. [Số liệu chi tiết](evidence/mutations-0.1.4.json) gồm 3 lượt mỗi bản.
+
+| Trung vị | 0.1.3 | 0.1.4 |
+| --- | ---: | ---: |
+| Quét lại media của toàn bài | 960 | 12 |
+| Thời gian JavaScript | 51 ms | 9 ms |
+| Thời gian luồng chính bận | 68 ms | 30 ms |
+| Ảnh mới được quản lý và khôi phục | 6/6 | 6/6 |
+
+Kết quả trên chỉ áp dụng cho kịch bản cập nhật bộ đếm. Trong `npm run smoke`, [bài thử tải trước](test/prefetch.cjs) dùng dữ liệu giả, xác minh nhóm thẻ hỗn hợp được giữ nguyên, script đã bỏ qua vẫn tải và chạy khi cần, còn phương thức chèn thẻ được khôi phục khi tải trang xong. Các bài thử trên Chromium và Firefox cũng kiểm tra iframe, hộp thoại, vị trí cuộn, bản nháp và thao tác chuyển trang.
+
+---
+
 # Kiểm thử Facebook Lite 0.1.3
 
 ## Bộ lọc beacon
