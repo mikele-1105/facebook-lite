@@ -16,6 +16,12 @@ Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Fac
 4. Chọn **Dùng Facebook gốc** để gỡ các thay đổi ngay tại chỗ. Nút **Bật Lite** cho phép bật lại. Muốn gỡ hẳn, tắt script trong trình quản lý rồi tải lại.
 5. Bật kiểm tra cập nhật trong trình quản lý. `@updateURL` và `@downloadURL` trỏ tới file trên nhánh `main`. Trình quản lý kiểm tra phiên bản theo lịch riêng.
 
+## Bài viết, Reel và tài nguyên ẩn từ phiên bản 0.1.2
+
+Khi Facebook mở bài cá nhân, Reel hoặc bài nhóm trong hộp thoại, Lite giữ nguyên bảng tin phía sau. Thanh công cụ Lite tạm ẩn để nhường chỗ cho hộp thoại. Nếu mở liên kết trực tiếp, Lite tìm bảng tin Home bên ngoài hộp thoại. Khi Facebook mở trình phát Reel riêng hoặc trang chi tiết không có bảng tin phía sau, Lite để nguyên giao diện đó.
+
+Khi bật **Bố cục một cột** và **Tối ưu ảnh và video**, Lite yêu cầu trình duyệt trì hoãn ảnh và không tải trước video ở thanh bên và khung tạo bài đã ẩn. Lite vẫn cho phép tải media ở phần đầu trang, Messenger và hộp thoại. Lite không hủy request đã gửi, không chặn beacon, GraphQL hay WebSocket. Facebook có thể tải trước tài nguyên, vì vậy ẩn một tính năng không bảo đảm tiết kiệm lưu lượng.
+
 ## Khởi động từ phiên bản 0.1.1
 
 Lite bắt đầu theo dõi cấu trúc trang ở `document-start` và áp dụng bố cục khi nhận diện được bảng tin, kể cả lúc HTML còn đang tải. Trang đăng nhập và phần đầu trang vẫn hiển thị. Nếu trình quản lý userscript chèn mã sau khi trình duyệt đã vẽ giao diện gốc, bạn vẫn có thể thấy giao diện đó trong chốc lát.
@@ -24,7 +30,7 @@ Lite chỉ tạo hộp cài đặt khi mở lần đầu. Khi bảng tin đã xu
 
 ## Phạm vi
 
-- Hoạt động ở đường dẫn `/`, `/?sk=h_nor` và `/?sk=h_chr` trên `https://www.facebook.com` hoặc `https://facebook.com`. Hỗ trợ một số tham số điều hướng phổ biến. Tự gỡ giao diện khi chuyển sang hồ sơ, Group, Page, trang bài viết, Search, Marketplace, Watch, Reels hoặc Messenger. Không chạy trên trang di động hay trong iframe.
+- Hoạt động ở đường dẫn `/`, `/?sk=h_nor` và `/?sk=h_chr` trên `https://www.facebook.com` hoặc `https://facebook.com`. Hỗ trợ một số tham số điều hướng phổ biến. Tự gỡ giao diện khi rời bảng tin để đến hồ sơ, Group, Page, trang bài viết riêng, Search, Marketplace, Watch, Reels hoặc Messenger. Không chạy trên trang di động hay trong iframe.
 - Mặc định hiển thị một cột 680 px, giữ Stories, bài đề xuất, nhóm và trang được gợi ý. Thu gọn hai thanh bên, lối tắt và khung tạo bài. Lọc quảng cáo, Reels, Marketplace và gợi ý kết bạn khi nhận ra nhãn tiếng Việt hoặc tiếng Anh. Các biến thể nhãn hoặc bố cục khác có thể lọt qua.
 - Giữ nút thích, cảm xúc, bình luận, trả lời, chia sẻ qua Messenger, lưu bài và menu gốc. Thu gọn vùng bình luận nhận diện được và ẩn nút GIF, nhãn dán trong bài. Không viết hay gửi nội dung thay người dùng.
 - Tận dụng cơ chế cuộn của Facebook ở vùng đã có `data-virtualized`. Ở vùng khác, `content-visibility: auto` cho trình duyệt bỏ qua phần hiển thị ở xa mà không xóa DOM của React. Số bài được vẽ phụ thuộc kích thước màn hình, nội dung và trình duyệt.

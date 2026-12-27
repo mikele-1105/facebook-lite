@@ -166,3 +166,95 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
 
   return {scan, remove, visibility, stop};
 }
+
+// Only regions hidden by Lite are eligible. Do not cancel in-flight requests
+// or replace URLs that React may reuse in a visible part of the page.
+function hiddenMedia() {
+  const originals = new WeakMap();
+  const regions = [];
+  const selector = '[data-fbl-side],[data-fbl-composer]';
+  const relevant = 'img,video,textarea,[contenteditable=true],[role=log],'+dialogSelector;
+  const observer = new MutationObserver(records=>{
+    const changed = new Set();
+    for (const record of records) {
+      const region = record.target.closest(selector);
+      for (const node of record.removedNodes) {
+        if (node.nodeType!==1) continue;
+        restoreTree(node);
+        if (region && (node.matches(relevant) || node.querySelector(relevant))) changed.add(region);
+      }
+      if (!region || changed.has(region)) continue;
+      for (const node of record.addedNodes) {
+        if (node.nodeType===1 && (node.matches(relevant) || node.querySelector(relevant))) {
+          changed.add(region);
+          break;
+        }
+      }
+    }
+    for (const region of changed) scan(region);
+  });
+
+  function restore(node) {
+    const attrs = originals.get(node);
+    if (!attrs) return;
+    for (const [key,before,applied] of attrs) {
+      if (node.getAttribute(key)!==applied) continue;
+      if (before===null) node.removeAttribute(key);
+      else node.setAttribute(key,before);
+    }
+    originals.delete(node);
+  }
+  function restoreTree(root) {
+    restore(root);
+    for (const node of root.querySelectorAll('img,video')) restore(node);
+  }
+  function scan(region) {
+    const nodes = region.querySelectorAll('img,video');
+    if (!nodes.length) return;
+    const hidden = region.isConnected && getComputedStyle(region).display==='none';
+    for (const node of nodes) {
+      if (!hidden || node.closest(dialogSelector+',[role=log],[role=menu],[data-pagelet*="Chat"]')) {
+        restore(node);
+        continue;
+      }
+      if (originals.has(node)) continue;
+      const saved = [];
+      function change(key,value) {
+        const before = node.getAttribute(key);
+        if (before===value) return;
+        saved.push([key,before,value]);
+        if (value===null) node.removeAttribute(key);
+        else node.setAttribute(key,value);
+      }
+      if (node.localName==='img') change('loading','lazy');
+      else {
+        change('autoplay',null);
+        change('preload','none');
+      }
+      originals.set(node,saved);
+    }
+  }
+  function sync() {
+    observer.disconnect();
+    for (const ref of regions) {
+      const region = ref.deref();
+      if (region && (!region.isConnected || !region.matches(selector))) restoreTree(region);
+    }
+    regions.length=0;
+    for (const region of document.querySelectorAll(selector)) {
+      if (region.closest('[role=banner],'+dialogSelector)) continue;
+      regions.push(new WeakRef(region));
+      scan(region);
+      observer.observe(region,{childList:true,subtree:true});
+    }
+  }
+  function stop() {
+    observer.disconnect();
+    for (const ref of regions) {
+      const region = ref.deref();
+      if (region) restoreTree(region);
+    }
+    regions.length=0;
+  }
+  return {sync,stop};
+}

@@ -1,3 +1,30 @@
+# Kiểm thử Facebook Lite 0.1.2
+
+Bản đã kiểm tra có SHA-256 `48797c6df1e679786b31fe74e5649cbac1ceb24e15355f7eaf59cd6c188c2d11`. Kiểm tra phiên bản này tập trung vào bảng tin phía sau hộp thoại và việc tải ảnh ở phần bị ẩn. Bảng số liệu CPU và RAM bên dưới thuộc các phiên bản trước.
+
+## Mở trực tiếp trên Chrome đã đăng nhập
+
+Dùng Chrome DevTools nạp userscript vào tài liệu mới. Kiểm tra cấu trúc và kích thước trên cùng ba dạng URL với 0.1.1 và 0.1.2. Không lưu liên kết cá nhân, dữ liệu tài khoản hoặc nội dung hộp thoại.
+
+| Trang | 0.1.1 | 0.1.2 |
+| --- | --- | --- |
+| Bài cá nhân | Bảng tin 744 px, hiện hai thanh bên | Bảng tin 680 px, ẩn hai thanh bên |
+| Bài nhóm qua permalink | Bảng tin 744 px, hiện hai thanh bên | Bảng tin 680 px, ẩn hai thanh bên |
+| Reel mở thẳng | Trình phát riêng | Trình phát riêng, không có bảng tin phía sau |
+
+Ở cả hai link bài viết, hộp thoại vẫn rộng 700 px. Khi đóng bài cá nhân, trang trở về Home, giữ cùng phần tử bảng tin và thanh công cụ Lite. Lượt thử Reel thật chỉ có trình phát riêng. Trường hợp Reel mở trên bảng tin được kiểm tra bằng dữ liệu giả lập.
+
+Trên Home, bài cá nhân và bài nhóm, 5 ảnh trong vùng ẩn đều có `loading="lazy"` nhưng cả 5 đã có dữ liệu ở thời điểm đo. Mỗi lượt đều ghi nhận beacon và request GraphQL. Chưa chứng minh giảm lưu lượng trên Facebook thật.
+
+## Kiểm thử tự động
+
+Chạy `npm test` và `npm run smoke` theo [hướng dẫn](README.md#phát-triển). Ngoài các kiểm thử trước đây, cả Chromium và Firefox đều vượt qua hai bài mới.
+
+- [Hộp thoại](test/overlays.cjs) kiểm tra cả ba dạng URL, chuyển URL trước khi hộp thoại xuất hiện, quay lại, bản nháp, vị trí cuộn, trình phát, loại trừ trang riêng và gỡ Lite khi mất bảng tin.
+- [Tải media](test/network.cjs) dùng năm URL ảnh riêng biệt trong trang giả lập, gán nguồn sau khi các vùng được gắn vào DOM. Trước khi bật Lite có 5 URL được yêu cầu. Khi bật Lite, trong cửa sổ đo ban đầu chỉ có 2 URL của phần đầu trang và chat. Khi hiện lại các vùng, trình duyệt tải đủ 5 ảnh. Kiểm thử cũng xác nhận các hàm mạng gốc vẫn giữ nguyên. Thử nghiệm này không đo số byte tiết kiệm được.
+
+---
+
 # Kiểm thử Facebook Lite 0.1.1
 
 ## Facebook thật trên Chrome

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const {source}=require('./browser.cjs');
-const helpers=vm.runInNewContext(fs.readFileSync('src/scope.js','utf8')+'\n({preferences,onFeed})');
+const helpers=vm.runInNewContext(fs.readFileSync('src/scope.js','utf8')+'\n({preferences,onFeed,isDetailRoute})');
 
 test('only desktop Home, chronological and default feeds are in scope',()=>{
   for (const path of ['/','/?sk=h_chr','/?sk=h_nor','/?ref=logo','/?sk=h_chr&ref=bookmarks']) {
@@ -36,4 +36,15 @@ test('build keeps the manager update URLs, version, no grants and no frames',()=
   assert.match(meta,/@grant\s+none/);
   assert.match(meta,/@noframes/);
   assert.doesNotMatch(source,/document\.cookie|XMLHttpRequest|\bfetch\s*\(|new WebSocket|\.innerHTML\s*=/);
+});
+
+test('detail routes allow a background feed without becoming Home routes',()=>{
+  for(const path of ['/name.id/posts/pfbidABC?x=1','/reel/123/','/groups/g.name/permalink/123/']) {
+    const url=new URL(path,'https://www.facebook.com');
+    assert.ok(helpers.isDetailRoute(url));
+    assert.ok(!helpers.onFeed(url));
+  }
+  for(const path of ['/posts/2','/reels/1','/reel/1/watch','/groups/123/','/messages/t/123','https://example.com/reel/1/']) {
+    assert.ok(!helpers.isDetailRoute(new URL(path,'https://www.facebook.com')));
+  }
 });

@@ -1,6 +1,6 @@
 let prefs = preferences();
 try { prefs = preferences(JSON.parse(localStorage.getItem(storageKey))); } catch {}
-let current, url = '', scheduled = false;
+let current, url = '', scheduled = false, waitingForDetail = false;
 const mainSelector = 'main,[role="main"]';
 
 function activate(main) {
@@ -14,7 +14,7 @@ function activate(main) {
   const style = document.createElement('style');
   style.textContent = FEED_CSS;
   document.head.append(style);
-  let virtual, media, sidebar, frame = 0, toolbar, mounted = false;
+  let virtual, media, deferred, sidebar, frame = 0, toolbar, mounted = false;
   let first, paused = false;
 
   const edited = new WeakSet();
@@ -72,6 +72,7 @@ function activate(main) {
       cleaners.get('layout')();
       errors.delete('layout');
       run('layout',layout);
+      if (!prefs.layout) deferred?.stop();
     }
     for (const key of ['media','comments','filters','virtual','manual','background']) {
       if (!changedKeys.includes(key) && !(key==='media' && changedKeys.includes('videoQuality'))) continue;
@@ -79,7 +80,7 @@ function activate(main) {
       errors.delete(key);
       if (!prefs[key]) continue;
       if (key==='media') run(key,()=>{
-        media=mediaModule(main,prefs,run);
+        startMedia();
         for (const row of rows) media.scan(row);
         scanStories();
       });
@@ -99,9 +100,15 @@ function activate(main) {
     row.setAttribute('data-fbl-pending','');
     pending.add(row);
   }
+  function startMedia() {
+    media = mediaModule(main,prefs,run);
+    deferred = hiddenMedia();
+    if (prefs.layout) deferred.sync();
+  }
   function layout() {
     sidebar?.();
     sidebar = decorateLayout(main,prefs);
+    run('media',()=>deferred?.sync());
   }
   function showComments(event) {
     run('comments',()=>expand(event.target));
@@ -259,7 +266,7 @@ function activate(main) {
   });
   cleaners.set('manual',release);
   cleaners.set('virtual',()=>{virtual?.();virtual=null;});
-  cleaners.set('media',()=>{media?.stop();media=null;tracked.clear();});
+  cleaners.set('media',()=>{deferred?.stop();deferred=null;media?.stop();media=null;tracked.clear();});
   cleaners.set('background',()=>{
     main.removeAttribute('data-fbl-idle');
     paused = false;
@@ -269,7 +276,7 @@ function activate(main) {
     mounted = true;
     run('layout',layout);
     run('virtual',()=>{virtual=virtualModule(main);});
-    run('media',()=>{media=mediaModule(main,prefs,run);});
+    run('media',startMedia);
     run('comments',()=>main.addEventListener('click',showComments,true));
     changed.add(main);
     flush(true);
@@ -294,6 +301,10 @@ function activate(main) {
   if (prefs.enabled) mount();
   return {
     main,
+    detail(value) {
+      const host = document.getElementById('facebook-lite-settings');
+      if (host) host.hidden = value;
+    },
     refreshLayout() { if (mounted) run('layout',layout); },
     stop() { teardown(); toolbar(); style.remove(); }
   };
@@ -302,24 +313,45 @@ function activate(main) {
 const feedSelector = '[role=feed],'+rowSelector+','+composer+','+story;
 const shellSelector = '[role=navigation],[role=complementary],[role=banner]';
 
+function findFeed(detail) {
+  if (!document.body) return;
+  // The URL can change a frame before Facebook mounts the detail dialog.
+  if (current?.main.isConnected && !current.main.closest(dialogSelector) &&
+      (!detail || current.main.querySelector(feedSelector))) return current.main;
+  for (const main of document.body.querySelectorAll(mainSelector)) {
+    if (main.closest(dialogSelector) || !main.querySelector(feedSelector)) continue;
+    if (!detail) return main;
+    // A standalone post or group feed can have the same article controls.
+    if (main.querySelector(story) && (main.querySelector(composer) ||
+        (main.querySelector('[role=feed],'+rowSelector) && document.querySelector(dialogSelector)))) return main;
+  }
+}
+
 function sync() {
   scheduled = false;
   url = location.href;
-  const home = onFeed(new URL(url));
-  const main = home && document.body?.querySelector(mainSelector);
-  if (current && current.main === main) return;
+  const locationURL = new URL(url);
+  const detail = isDetailRoute(locationURL);
+  const eligible = detail || onFeed(locationURL);
+  waitingForDetail = false;
+  const main = eligible && findFeed(detail);
   rootObserver.disconnect();
-  current?.stop();
-  current = null;
-  if (!home) return;
-  if (main && main.querySelector(feedSelector) && !document.querySelector('input[type=password]')) {
-    current = activate(main);
+  if (current && current.main !== main) {
+    current.stop();
+    current = null;
+  }
+  if (!eligible) return;
+  if (main && (current || !document.querySelector('input[type=password]'))) {
+    current ??= activate(main);
+    current.detail(detail);
     // Watch the path to the feed for replacement, not every post and chat mutation.
     for (let node = main.parentNode; node; node = node.parentNode) {
       rootObserver.observe(node,{childList:true});
     }
+    if (detail) rootObserver.observe(main,{childList:true});
   } else {
-    rootObserver.observe(document,{subtree:true,childList:true,attributeFilter:['role','data-virtualized','data-pagelet']});
+    waitingForDetail = detail;
+    rootObserver.observe(document,{subtree:true,childList:true,attributeFilter:['role','data-virtualized','data-pagelet','aria-modal','aria-label']});
   }
 }
 
@@ -330,9 +362,22 @@ function deferSync() {
   }
 }
 
+const detailSignals = [mainSelector,story,composer,dialogSelector,'[role=feed]','[data-virtualized]'].join(',');
 const rootObserver = new MutationObserver(records => {
-  if (url !== location.href || !current || !current.main.isConnected) return deferSync();
+  if (url !== location.href) return deferSync();
+  if (waitingForDetail) {
+    // Standalone players can mutate continuously without ever mounting a feed.
+    for (const record of records) {
+      if (record.type==='attributes' && record.target.matches(detailSignals)) return deferSync();
+      for (const node of record.addedNodes) {
+        if (node.nodeType===1 && (node.matches(detailSignals) || node.querySelector(detailSignals))) return deferSync();
+      }
+    }
+    return;
+  }
+  if (!current?.main.isConnected) return deferSync();
   for (const record of records) {
+    if (record.target === current.main && record.removedNodes.length && !current.main.querySelector(feedSelector)) return deferSync();
     for (const node of record.addedNodes) {
       if (node.nodeType===1 && (node.matches(shellSelector) || node.querySelector(shellSelector))) {
         current.refreshLayout();

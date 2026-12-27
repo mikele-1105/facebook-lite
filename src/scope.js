@@ -25,6 +25,12 @@ function onFeed(url) {
     [...url.searchParams.keys()].every(key => ['sk','ref','refsrc','_rdr','locale','mibextid','refid'].includes(key));
 }
 
+function isDetailRoute(url) {
+  if (!['https://www.facebook.com','https://facebook.com'].includes(url.origin)) return false;
+  return /^\/(?:[a-zA-Z0-9._-]+\/posts\/[a-zA-Z0-9_-]+|reel\/\d+|groups\/[a-zA-Z0-9._-]+\/permalink\/\d+)\/?$/.test(url.pathname);
+}
+
+const dialogSelector = '[role="dialog"],[role="alertdialog"],[aria-modal="true"]';
 const protectedArea = '[role="dialog"],[role="alertdialog"],[role="banner"],[role="complementary"],[role="navigation"],[role="menu"],[role="log"],[data-pagelet*="Chat"],[aria-modal="true"]';
 const editor = 'textarea,[contenteditable]:not([contenteditable=false]),[role="textbox"]';
 const story = '[aria-label="Stories"],[aria-label="Tin"],[data-pagelet^="Stories"]';
@@ -69,13 +75,12 @@ function decorateLayout(main, prefs) {
     if (!node || node.hasAttribute(name)) return;
     node.setAttribute(name,'');
     marked.push([new WeakRef(node),name]);
-
   }
   main.dataset.fblLayout = prefs.theme;
   main.dataset.fblDensity = prefs.density;
   main.style.setProperty('--fbl-width',prefs.width+'px');
   for (const side of document.querySelectorAll('[role=navigation],[role=complementary]')) {
-    if (side.closest('[role=banner],[role=dialog],[role=main],main') ||
+    if (side.closest('[role=banner],[role=main],main,'+dialogSelector) ||
         side.querySelector('[role=dialog],[role=log],[role=main],main,'+editor)) continue;
     mark(side,'data-fbl-side');
   }
@@ -85,7 +90,7 @@ function decorateLayout(main, prefs) {
   }
   const center = main.firstElementChild;
   if (main.childElementCount===1 && center?.querySelector(rowSelector)) mark(center,'data-fbl-center');
-  const banner = document.querySelector('[role=banner]');
+  const banner = [...document.querySelectorAll('[role=banner]')].find(node=>!node.closest(dialogSelector));
   if (banner) {
     const shortcut = ['Video','Watch','Reels','Marketplace','Groups','Nhóm'];
     for (const tab of banner.querySelectorAll('button[aria-label],a[aria-label]')) {
