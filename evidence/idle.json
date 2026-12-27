@@ -1,0 +1,852 @@
+{
+  "sha256": "2818299ba7295036557f064e6a94e25d4755ecc4a63080a9e0557eb92ea00140",
+  "samples": [
+    {
+      "elapsed": 0.0017671249999998508,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 1542200,
+          "taskSeconds": 0.064721,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1422352,
+          "taskSeconds": 0.055917,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 60.004982749999996,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 824444,
+          "taskSeconds": 0.113912,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1041636,
+          "taskSeconds": 0.106543,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 120.009409584,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 821832,
+          "taskSeconds": 0.123907,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1036640,
+          "taskSeconds": 0.114615,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 180.01600179200003,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 822356,
+          "taskSeconds": 0.125654,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1037164,
+          "taskSeconds": 0.11598,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 240.02174683400003,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 822880,
+          "taskSeconds": 0.127449,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1037688,
+          "taskSeconds": 0.117439,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 300.02528470899995,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 823404,
+          "taskSeconds": 0.128746,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1038212,
+          "taskSeconds": 0.118859,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 360.029933875,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 823928,
+          "taskSeconds": 0.132337,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1038736,
+          "taskSeconds": 0.121592,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 420.03612716699996,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 824452,
+          "taskSeconds": 0.133891,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1039260,
+          "taskSeconds": 0.122901,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 480.051343209,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 824976,
+          "taskSeconds": 0.143847,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1039784,
+          "taskSeconds": 0.13479,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 540.059094084,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 825500,
+          "taskSeconds": 0.145784,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1040308,
+          "taskSeconds": 0.136233,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 600.0644618340001,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 826024,
+          "taskSeconds": 0.149252,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1040832,
+          "taskSeconds": 0.139384,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 660.0708128750001,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 826548,
+          "taskSeconds": 0.150157,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1041356,
+          "taskSeconds": 0.140192,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 720.077044584,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 827072,
+          "taskSeconds": 0.151584,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1041880,
+          "taskSeconds": 0.141284,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 780.083688,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 827596,
+          "taskSeconds": 0.152962,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1042404,
+          "taskSeconds": 0.142287,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 840.089478209,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 828120,
+          "taskSeconds": 0.154449,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1042928,
+          "taskSeconds": 0.143348,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 900.095644834,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 828644,
+          "taskSeconds": 0.156674,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1043452,
+          "taskSeconds": 0.14583,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 960.1018740000001,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 829168,
+          "taskSeconds": 0.158458,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1043976,
+          "taskSeconds": 0.147432,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1020.109888875,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 829692,
+          "taskSeconds": 0.16033,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1044500,
+          "taskSeconds": 0.148945,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1080.116324834,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 830216,
+          "taskSeconds": 0.162118,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1045024,
+          "taskSeconds": 0.15026,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1140.1231839589998,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 830740,
+          "taskSeconds": 0.163252,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1045548,
+          "taskSeconds": 0.151108,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1200.1293032499998,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 831264,
+          "taskSeconds": 0.164689,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1046072,
+          "taskSeconds": 0.152181,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1260.1379448339999,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 831788,
+          "taskSeconds": 0.165857,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1046596,
+          "taskSeconds": 0.153099,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1320.142721834,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 832312,
+          "taskSeconds": 0.167385,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1047120,
+          "taskSeconds": 0.15432,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1380.149109125,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 832836,
+          "taskSeconds": 0.168668,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1047644,
+          "taskSeconds": 0.155208,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1440.1545409999999,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 833360,
+          "taskSeconds": 0.170521,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1048168,
+          "taskSeconds": 0.156433,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1500.160526834,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 833884,
+          "taskSeconds": 0.17173,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1048692,
+          "taskSeconds": 0.157255,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1560.1673583749998,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 834408,
+          "taskSeconds": 0.173436,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1049216,
+          "taskSeconds": 0.158369,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1620.1735314999999,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 834932,
+          "taskSeconds": 0.174455,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1049740,
+          "taskSeconds": 0.159269,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1680.179802334,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 835456,
+          "taskSeconds": 0.175934,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1050264,
+          "taskSeconds": 0.160457,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1740.184947542,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 835980,
+          "taskSeconds": 0.176638,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1050788,
+          "taskSeconds": 0.16103,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    },
+    {
+      "elapsed": 1800.005910042,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 836504,
+          "taskSeconds": 0.17807,
+          "scriptSeconds": 0.004808
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1051312,
+          "taskSeconds": 0.162147,
+          "scriptSeconds": 0.010888
+        }
+      ]
+    }
+  ],
+  "restored": [
+    {
+      "lite": false,
+      "restored": true
+    },
+    {
+      "lite": true,
+      "restored": true
+    }
+  ]
+}

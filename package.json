@@ -1,0 +1,16 @@
+{
+  "name": "facebook-lite",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "smoke": "npm run build && node test/smoke.cjs && node test/regression.cjs",
+    "benchmark": "npm run build && node test/benchmark.cjs",
+    "background": "npm run build && node test/background.cjs",
+    "recycle": "npm run build && node test/recycle.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

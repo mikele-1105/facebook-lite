@@ -1,0 +1,13 @@
+// ==UserScript==
+// @name         Facebook Lite
+// @namespace    local.facebook-lite
+// @version      {{version}}
+// @description  Bảng tin Facebook một cột, giữ Messenger và các nút tương tác gốc.
+// @updateURL    https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
+// @downloadURL  https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
+// @match        https://www.facebook.com/*
+// @match        https://facebook.com/*
+// @run-at       document-start
+// @grant        none
+// @noframes
+// ==/UserScript==

@@ -1,0 +1,54 @@
+# Facebook Lite
+
+Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Facebook thành một cột và giữ nút tương tác, Stories, Messenger cùng thông báo của trang gốc. Không cần máy chủ riêng hoặc thư viện lúc chạy. Dự án độc lập, không phải ứng dụng Facebook Lite của Meta.
+
+**[Cài Facebook Lite](https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js)** · [Kết quả kiểm thử](BENCHMARK.md) · [Mã nguồn](src/)
+
+![Bảng tin một cột với Stories, bài viết và cửa sổ trò chuyện giả lập](evidence/chromium-feed.png)
+
+*Ảnh minh họa dùng toàn bộ dữ liệu giả lập. Giao diện thật phụ thuộc phiên bản Facebook và tài khoản.*
+
+## Cài và sử dụng
+
+1. Cài Tampermonkey hoặc Violentmonkey trên trình duyệt hỗ trợ. Mở [file cài đặt](https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js) và xác nhận. Nếu trình duyệt hiện mã nguồn, tạo userscript mới, thay toàn bộ nội dung mẫu bằng mã đó rồi lưu. Chỉ bật một bản.
+2. Mở [trang chủ Facebook](https://www.facebook.com/) hoặc tải lại tab cũ. Nút **Lite** xuất hiện khi nhận diện được bảng tin. Chọn giao diện, độ rộng 500 đến 900 px, mật độ và các tính năng muốn dùng. Thay đổi có hiệu lực ngay.
+3. Nút **Làm mới bảng tin** hiện các bài Lite đang giữ ở đầu danh sách. Khi không có bài chờ, thao tác này có thể tải lại trang. Đóng trình soạn thảo sau khi lưu nháp nếu Lite cảnh báo.
+4. Chọn **Dùng Facebook gốc** để gỡ các thay đổi ngay tại chỗ. Nút **Bật Lite** cho phép bật lại. Muốn gỡ hẳn, tắt script trong trình quản lý rồi tải lại.
+5. Bật kiểm tra cập nhật trong trình quản lý. `@updateURL` và `@downloadURL` trỏ tới file trên nhánh `main`. Trình quản lý kiểm tra phiên bản theo lịch riêng.
+
+## Phạm vi
+
+- Hoạt động ở đường dẫn `/`, `/?sk=h_nor` và `/?sk=h_chr` trên `https://www.facebook.com` hoặc `https://facebook.com`. Hỗ trợ một số tham số điều hướng phổ biến. Tự gỡ giao diện khi chuyển sang hồ sơ, Group, Page, trang bài viết, Search, Marketplace, Watch, Reels hoặc Messenger. Không chạy trên trang di động hay trong iframe.
+- Mặc định hiển thị một cột 680 px, giữ Stories, bài đề xuất, nhóm và trang được gợi ý. Thu gọn hai thanh bên, lối tắt và khung tạo bài. Lọc quảng cáo, Reels, Marketplace và gợi ý kết bạn khi nhận ra nhãn tiếng Việt hoặc tiếng Anh. Các biến thể nhãn hoặc bố cục khác có thể lọt qua.
+- Giữ nút thích, cảm xúc, bình luận, trả lời, chia sẻ qua Messenger, lưu bài và menu gốc. Thu gọn vùng bình luận nhận diện được và ẩn nút GIF, nhãn dán trong bài. Không viết hay gửi nội dung thay người dùng.
+- Tận dụng cơ chế cuộn của Facebook ở vùng đã có `data-virtualized`. Ở vùng khác, `content-visibility: auto` cho trình duyệt bỏ qua phần hiển thị ở xa mà không xóa DOM của React. Số bài được vẽ phụ thuộc kích thước màn hình, nội dung và trình duyệt.
+- Đặt ảnh ở chế độ tải trễ. Yêu cầu video không tải trước, chặn tự phát và tạm dừng khi ra khỏi vùng xem hoặc khi tab ẩn. Ưu tiên 720p nếu trình phát cung cấp track tương ứng. Có thể chọn 480p, 1080p hoặc tự động.
+- Khi tab ẩn, Lite tạm ngừng quan sát thay đổi bên trong Feed, hủy công việc hiển thị đang chờ và quét lại khi trở về. Không tự tải lại trang. Không thay thế `fetch`, `XMLHttpRequest`, timer, WebSocket hay cơ chế cập nhật của Facebook.
+
+![Cài đặt Facebook Lite bằng tiếng Việt](evidence/chromium-settings.png)
+
+## Giới hạn và quyền riêng tư
+
+- Facebook có thể cập nhật dữ liệu nền, tải trước ảnh, bình luận, Stories hoặc kết nối livestream trước khi Lite nhận diện được thành phần. Làm mới thủ công chỉ giữ được một số bài chèn ở đầu danh sách. Nếu Facebook thay cả danh sách hoặc tự sắp xếp lại, nội dung có thể thay đổi trước khi bấm làm mới.
+- Chất lượng video, phát GIF dạng ảnh, độ phân giải ảnh và giải phóng bộ đệm phụ thuộc trình duyệt và trình phát gốc. Lite không thay nguồn media. Tắt tối ưu media nếu trình phát của bạn không nhận thao tác phát.
+- Giao diện sáng/tối áp dụng cho bảng tin và cài đặt Lite. Hộp thoại, phần đầu trang và Messenger có thể dùng chủ đề Facebook. Bật **Chẩn đoán hiệu năng** để xem số bài, số mục bị ẩn và module bị tắt do lỗi.
+- Script lưu tùy chọn trong `localStorage` của Facebook với khóa `facebook-lite-settings-v1`. Không đọc cookie hay token, không xuất nội dung bài viết hay tin nhắn, không gửi telemetry. Để bảo vệ bản nháp, Lite chỉ theo dõi phần tử soạn thảo đã nhận sự kiện nhập liệu. Facebook và trình quản lý userscript vẫn hoạt động theo thiết lập của bạn.
+- Bản thử nghiệm chưa chứng minh giảm RAM hoặc CPU. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
+
+## Phát triển
+
+Dùng Node.js 22 trở lên. Node và Playwright chỉ cần cho phát triển.
+
+```sh
+npm ci
+PLAYWRIGHT_SKIP_BROWSER_GC=1 npx playwright install chromium firefox
+npm test
+npm run smoke
+npm run benchmark
+npm run recycle
+npm run background
+```
+
+Các lệnh kiểm thử dùng dữ liệu giả lập trong `test/`, không cần đăng nhập. Lệnh cuối chạy 30 phút. Kết quả nằm ở `test-results/`, được loại khỏi Git. Chỉ dùng dữ liệu giả cho ảnh minh họa công khai.
+
+Sửa mã trong `src/` và chạy `npm run build` để tạo lại `facebook-lite.user.js`. Khi phát hành bản mới, tăng phiên bản trong package bằng `npm version patch --no-git-tag-version`, build và kiểm thử trước khi đưa cả mã nguồn lẫn file cài đặt lên `main`.

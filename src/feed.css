@@ -1,0 +1,36 @@
+[data-fbl-side]:not(:has([role=dialog],[role=log],[contenteditable=true],[aria-label*="Messenger"],[aria-label*="Thông báo"],[aria-label*="Notification"])),
+[data-fbl-composer]:not(:has([contenteditable=true],textarea)),
+[data-fbl-hidden], [data-fbl-pending], [data-fbl-collapsed] {display:none!important}
+[data-fbl-layout] {
+  --fbl-gap:12px;
+  color-scheme:light dark;
+  width:min(100%,var(--fbl-width))!important;
+  max-width:var(--fbl-width)!important;
+  min-width:0!important;
+  margin-inline:auto!important;
+  font-family:system-ui,sans-serif!important;
+  --paper:light-dark(#fff,#242526);--bg:light-dark(#f0f2f5,#18191a);
+  --ink:light-dark(#18202b,#e4e6eb);--muted:light-dark(#606770,#b0b3b8);
+  --line:light-dark(#d8dce1,#464749);
+  --card-background:var(--paper);--primary-text:var(--ink);--secondary-text:var(--muted);
+  --divider:var(--line);--comment-background:var(--bg);
+  color:var(--ink);
+}
+[data-fbl-layout=light]{color-scheme:light}
+[data-fbl-layout=dark]{color-scheme:dark}
+[data-fbl-center]{min-width:0!important;max-width:100%!important;width:100%!important}
+[data-fbl-density=compact]{--fbl-gap:5px}
+[data-fbl-density=comfortable]{--fbl-gap:21px}
+[data-fbl-layout] [data-fbl-row] {
+  font-family:inherit!important; margin-block-end:var(--fbl-gap)!important;
+  box-shadow:none!important; background-color:var(--paper);border-radius:12px
+}
+[data-fbl-layout] [data-fbl-row] :where([role=article],[role=button],button,a,img,svg){
+  box-shadow:none!important;animation:none!important;transition:none!important
+}
+[data-fbl-virtual] [data-fbl-row]:not([data-virtualized],[data-virtualized] *, :focus-within) {
+  content-visibility:auto;
+  contain-intrinsic-block-size:auto 340px;
+}
+[data-fbl-idle] [data-fbl-row] * {animation-play-state:paused!important}
+[data-fbl-picker]{display:none!important}

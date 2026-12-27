@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng tin mẫu</title>
+  <style>
+    * { box-sizing: border-box }
+    :root { --paper:#fff; --bg:#f0f2f5; --ink:#16191e; --muted:#626770; --line:#dee1e6; --blue:#0866ff }
+    body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.42 system-ui,sans-serif }
+    button, input, [contenteditable] { font:inherit; color:inherit; border:none; appearance:none }
+    button { display:inline-flex; justify-content:center; align-items:center; gap:7px; border-radius:8px; cursor:pointer; padding:8px; background:none; font-weight:600 }
+    button:hover { background:var(--bg) }
+    button:focus-visible, input:focus-visible, [contenteditable]:focus-visible { outline:2px solid var(--blue) }
+    a { color:inherit; text-decoration:none }
+    a:hover { text-decoration:underline }
+    p, h1, h2, h3 { margin:0 }
+    h2 { font-size:17px }
+    h3 { font-size:15px; line-height:1.3 }
+    small { color:var(--muted); font-size:13px }
+    .icon { flex:none; width:21px; height:21px; vertical-align:middle; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; fill:none }
+    .row { display:flex; align-items:center; gap:10px }
+    .grow { flex:1; min-width:0 }
+    .avatar, .circle { background:#e6e9ed; width:40px; height:40px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center }
+    .avatar { font-weight:700; letter-spacing:-.5px; font-size:14px; color:white }
+    .tiny { width:31px; height:31px; font-size:11px }
+    .bubble, .pill { background:var(--bg); border-radius:22px; font-size:15px; font-weight:400; padding:9px 14px; min-width:0 }
+    [role=banner] { position:sticky; inset:0 0 auto; padding:8px 16px; z-index:2; background:var(--paper); box-shadow:0 1px 5px #24293b20; justify-content:space-between }
+    #brand { background:var(--blue); color:#fff; font:700 40px/1 Arial; overflow:hidden; padding-top:11px }
+    #search { color:var(--muted); padding:8px 12px; gap:7px }
+    #search input { width:185px; background:transparent; padding:0 }
+    .tabs { position:absolute; left:50%; transform:translateX(-50%) }
+    .tabs button { width:86px; color:var(--muted); border-radius:0 }
+    .tabs .icon { width:25px; height:25px }
+    .tabs button:first-child { color:var(--blue); box-shadow:0 9px 0 -3px var(--blue) }
+    .tools { gap:8px }
+    .sidebar { position:fixed; top:80px; width:min(250px,calc(50vw - 380px)); display:grid; gap:4px }
+    .sidebar button { justify-content:start; gap:14px }
+    .sidebar .icon { width:27px; height:27px; color:var(--blue) }
+    .sidebar h2 { padding:8px; color:var(--muted) }
+    [role=navigation] { left:16px }
+    [role=complementary] { right:16px }
+    [role=main] { width:min(680px,100%); margin:18px auto 60px }
+    .paper { background:var(--paper); box-shadow:0 1px 3px #24293b24; border-radius:14px }
+    #composer { padding:12px 16px; margin-bottom:16px }
+    #composer .pill { color:var(--muted); justify-content:start }
+    #stories { padding:2px 0 4px; gap:10px; overflow-x:auto; scrollbar-width:none }
+    .story { position:relative; flex:1 0 112px; height:185px; color:white; border-radius:13px; overflow:hidden; text-align:left; padding:0; isolation:isolate }
+    .story .avatar { border:3px solid var(--blue); position:absolute; left:10px; top:10px }
+    .story .scene { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover }
+    .story .caption { position:absolute; inset:auto 10px 10px; font-size:13px; line-height:1.3 }
+    .slot { padding-top:16px }
+    [role=article] { overflow:hidden }
+    .byline { padding:14px 16px 0 }
+    .byline .icon { color:var(--muted) }
+    .byline small .icon { width:13px; height:13px }
+    .prose { padding:11px 16px 14px; overflow-wrap:anywhere; white-space:pre-line }
+    .scene, .media { display:block; width:100%; aspect-ratio:1.95; object-fit:cover }
+    .stats { min-height:42px; color:var(--muted); font-size:14px; margin:0 14px; gap:6px }
+    .badge { font-size:12px; line-height:20px; width:20px; border-radius:50%; color:white; background:var(--blue); text-align:center }
+    .badge + .badge { background:#ec3558; margin-left:-10px; outline:2px solid var(--paper) }
+    .actions { padding:4px 0; margin:0 12px; border-top:1px solid var(--line) }
+    .actions button { flex:1; min-width:0; color:var(--muted); font-size:14px }
+    .actions [aria-pressed=true] { color:var(--blue) }
+    .thread { padding:4px 16px 14px }
+    .thread .row { align-items:start; margin-bottom:10px }
+    .reply { padding:3px 12px; font-size:13px }
+    [contenteditable]:empty::before { content:attr(data-placeholder); color:var(--muted); pointer-events:none }
+    .cards { padding:14px 16px }
+    .cards .row { gap:10px; margin-top:14px }
+    .mini { flex:1; min-width:0; text-align:center; font-size:14px; border:1px solid var(--line); border-radius:10px; overflow:hidden }
+    .mini .scene { margin-bottom:9px }
+    .mini button { background:#e7f1ff; color:#0b5ed7; width:calc(100% - 18px); margin:9px; padding:6px }
+    #chat { position:fixed; bottom:0; right:16px; width:290px; border-radius:13px 13px 0 0; box-shadow:0 0 14px #20283922; padding:12px; z-index:3 }
+    #chat .bubble { margin:18px 0; width:fit-content }
+    #chat .icon { color:var(--blue) }
+    #chat-draft { max-height:100px; overflow:auto; overflow-wrap:anywhere }
+    @media(max-width:1160px) { .sidebar { display:none } #chat { width:235px } .tabs button { width:64px } }
+    @media(max-width:980px) { .tabs { display:none } #chat { width:200px } }
+    @media(max-width:640px) { #search { display:none } .story { height:148px; flex-basis:98px } #chat { display:none } .actions button { padding:6px 0; font-size:12px } }
+  </style>
+  <script src="./fixture.js" defer></script>
+</head>
+<body>
+  <header class="row" role="banner">
+    <div class="row">
+      <a id="brand" class="circle" href="/" aria-label="Trang chủ">f</a>
+      <label id="search" class="row pill"><span data-icon="search"></span><input type="search" aria-label="Tìm kiếm" placeholder="Tìm kiếm trên Facebook"></label>
+    </div>
+    <div class="tabs row">
+      <button data-icon="home" aria-label="Trang chủ"></button>
+      <button data-icon="play" aria-label="Video"></button>
+      <button data-icon="store" aria-label="Marketplace"></button>
+      <button data-icon="people" aria-label="Nhóm"></button>
+    </div>
+    <div class="tools row">
+      <button class="circle" data-icon="grid" aria-label="Menu"></button>
+      <button class="circle" data-icon="message" aria-label="Messenger" aria-controls="chat"></button>
+      <button class="circle" data-icon="bell" aria-label="Thông báo"></button>
+      <span class="avatar" style="background:#825d95" aria-label="Tài khoản">LM</span>
+    </div>
+  </header>
+  <nav role="navigation" aria-label="Lối tắt" class="sidebar">
+    <button><span class="avatar tiny" style="background:#825d95">LM</span>Lá Mơ</button>
+    <button data-icon="people">Bạn bè</button>
+    <button data-icon="home">Bảng feed</button>
+    <button data-icon="save">Đã lưu</button>
+    <button data-icon="store">Marketplace</button>
+    <button data-icon="play">Video</button>
+  </nav>
+  <aside role="complementary" class="sidebar" aria-label="Người liên hệ">
+    <h2>Người liên hệ</h2>
+    <button><span class="avatar tiny" style="background:#b36040">MH</span>Mây Hạ</button>
+    <button><span class="avatar tiny" style="background:#177869">CX</span>Cốm Xanh</button>
+    <button><span class="avatar tiny" style="background:#3b6b94">SX</span>Sóng Xa</button>
+  </aside>
+  <main role="main">
+    <div id="composer" class="row paper" aria-label="Tạo bài viết" role="region">
+      <span class="avatar" style="background:#825d95">LM</span>
+      <button class="grow pill">Bạn đang nghĩ gì?</button>
+    </div>
+    <section id="stories" role="region" class="row" aria-label="Tin"></section>
+    <div id="feed" role="feed" aria-label="Bảng feed"></div>
+  </main>
+  <section id="chat" class="paper" role="dialog" aria-label="Đoạn chat">
+    <div class="row">
+      <span class="avatar tiny" style="background:#b36040">MH</span><strong class="grow">Mây Hạ</strong>
+      <button aria-label="Đóng đoạn chat" data-icon="close"></button>
+    </div>
+    <div class="bubble">Hẹn ở bến tàu lúc sáu giờ nhé!</div>
+    <div class="row">
+      <div class="pill grow" id="chat-draft" role="textbox" aria-label="Tin nhắn" contenteditable="true" data-placeholder="Aa"></div>
+      <span data-icon="like"></span>
+    </div>
+  </section>
+</body>
+</html>
