@@ -16,6 +16,12 @@ Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Fac
 4. Chọn **Dùng Facebook gốc** để gỡ các thay đổi ngay tại chỗ. Nút **Bật Lite** cho phép bật lại. Muốn gỡ hẳn, tắt script trong trình quản lý rồi tải lại.
 5. Bật kiểm tra cập nhật trong trình quản lý. `@updateURL` và `@downloadURL` trỏ tới file trên nhánh `main`. Trình quản lý kiểm tra phiên bản theo lịch riêng.
 
+## Khởi động từ phiên bản 0.1.1
+
+Lite bắt đầu theo dõi cấu trúc trang ở `document-start` và áp dụng bố cục khi nhận diện được bảng tin, kể cả lúc HTML còn đang tải. Trang đăng nhập và phần đầu trang vẫn hiển thị. Nếu trình quản lý userscript chèn mã sau khi trình duyệt đã vẽ giao diện gốc, bạn vẫn có thể thấy giao diện đó trong chốc lát.
+
+Lite chỉ tạo hộp cài đặt khi mở lần đầu. Khi bảng tin đã xuất hiện, Lite theo dõi các phần tử cha để phát hiện chuyển trang và xử lý thay đổi bên trong bảng tin riêng. Thay đổi văn bản thông thường như bộ đếm lượt thích không còn khiến Lite quét lại cả bài.
+
 ## Phạm vi
 
 - Hoạt động ở đường dẫn `/`, `/?sk=h_nor` và `/?sk=h_chr` trên `https://www.facebook.com` hoặc `https://facebook.com`. Hỗ trợ một số tham số điều hướng phổ biến. Tự gỡ giao diện khi chuyển sang hồ sơ, Group, Page, trang bài viết, Search, Marketplace, Watch, Reels hoặc Messenger. Không chạy trên trang di động hay trong iframe.
@@ -33,7 +39,7 @@ Userscript thử nghiệm cho **News Feed trên máy tính**. Lite thu gọn Fac
 - Chất lượng video, phát GIF dạng ảnh, độ phân giải ảnh và giải phóng bộ đệm phụ thuộc trình duyệt và trình phát gốc. Lite không thay nguồn media. Tắt tối ưu media nếu trình phát của bạn không nhận thao tác phát.
 - Giao diện sáng/tối áp dụng cho bảng tin và cài đặt Lite. Hộp thoại, phần đầu trang và Messenger có thể dùng chủ đề Facebook. Bật **Chẩn đoán hiệu năng** để xem số bài, số mục bị ẩn và module bị tắt do lỗi.
 - Script lưu tùy chọn trong `localStorage` của Facebook với khóa `facebook-lite-settings-v1`. Không đọc cookie hay token, không xuất nội dung bài viết hay tin nhắn, không gửi telemetry. Để bảo vệ bản nháp, Lite chỉ theo dõi phần tử soạn thảo đã nhận sự kiện nhập liệu. Facebook và trình quản lý userscript vẫn hoạt động theo thiết lập của bạn.
-- Bản thử nghiệm chưa chứng minh giảm RAM hoặc CPU. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
+- Trong 3 lượt thử mỗi cấu hình trên Facebook thật, 0.1.1 áp dụng bố cục sớm hơn 0.1.0 nhưng trung vị CPU khi cuộn và RAM ngay sau khi cuộn đều cao hơn. Xem [phương pháp đo và giới hạn](BENCHMARK.md) trước khi đánh giá hiệu năng.
 
 ## Phát triển
 
@@ -46,6 +52,7 @@ npm test
 npm run smoke
 npm run benchmark
 npm run recycle
+node test/churn.cjs
 npm run background
 ```
 

@@ -73,6 +73,11 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
 
   function manage(post, node) {
+    if (node.localName === 'img') {
+      const loading = node.getAttribute('loading');
+      if (loading !== 'lazy') node.setAttribute('loading','lazy');
+      return loading;
+    }
     const restore = [];
     function change(name, value) {
       const before = node.getAttribute(name);
@@ -84,24 +89,27 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
       });
     }
 
-    if (node.localName === 'img') {
-      change('loading', 'lazy');
-    } else {
-      const state = {post, visible:true, intentUntil:0};
-      videos.set(node, state);
-      change('autoplay', null);
-      change('preload', 'none');
-      pause(node);
-      observer.observe(node);
-      restore.push(() => {
-        observer.unobserve(node);
-        videos.delete(node);
-        try { state.restoreQuality?.(); } catch { /* Track removed during a stream change. */ }
-      });
-    }
+    const state = {post, visible:true, intentUntil:0};
+    videos.set(node, state);
+    change('autoplay', null);
+    change('preload', 'none');
+    pause(node);
+    observer.observe(node);
+    restore.push(() => {
+      observer.unobserve(node);
+      videos.delete(node);
+      try { state.restoreQuality?.(); } catch { /* Track removed during a stream change. */ }
+    });
     return () => {
       for (const undo of restore.reverse()) undo();
     };
+  }
+
+  function restoreMedium(node, original) {
+    if (node.localName === 'video') return original();
+    if (original === 'lazy' || node.getAttribute('loading') !== 'lazy') return;
+    if (original === null) node.removeAttribute('loading');
+    else node.setAttribute('loading',original);
   }
 
   const handleIntent = event=>run('media',()=>intent(event));
@@ -116,30 +124,34 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
   function scan(post) {
     if (isProtected(post)) return remove(post);
-    const next = new Set(Array.from(post.querySelectorAll('video,img')).filter(n => !isProtected(n)));
-    if (!next.size) return remove(post);
+    const next = post.querySelectorAll('video,img');
+    if (!next.length) return remove(post);
     const entry = posts.get(post) || { media:new Map(), listening:false };
     posts.set(post, entry);
     const {media} = entry;
-    const hasVideo = [...next].some(node => node.localName === 'video');
-    if (hasVideo !== entry.listening) listen(post, hasVideo);
-    entry.listening = hasVideo;
-    for (const [node, undo] of media) {
-      if (!next.has(node)) {
-        undo();
+    for (const [node, original] of media) {
+      if (!post.contains(node) || isProtected(node)) {
+        restoreMedium(node, original);
         media.delete(node);
       }
     }
+    let hasVideo = false;
     for (const node of next) {
-      if (!media.has(node)) media.set(node, manage(post, node));
+      if (!media.has(node)) {
+        if (isProtected(node)) continue;
+        media.set(node, manage(post, node));
+      }
+      if (node.localName === 'video') hasVideo = true;
     }
+    if (hasVideo !== entry.listening) listen(post, hasVideo);
+    entry.listening = hasVideo;
   }
 
   function remove(post) {
     const entry = posts.get(post);
     if (!entry) return;
     if (entry.listening) listen(post, false);
-    for (const undo of entry.media.values()) undo();
+    for (const [node, original] of entry.media) restoreMedium(node, original);
     posts.delete(post);
   }
 

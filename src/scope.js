@@ -44,31 +44,32 @@ function hasDraft(node) {
 }
 
 function classify(row) {
-  if (isProtected(row) || row.matches(story) || row.closest(story)) return '';
-  if (row.matches(shelfMarkers) || row.querySelector(shelfMarkers)) {
-    if (!row.querySelector(actions) || row.matches(shelfMarkers)) return 'shelf';
-  }
-  if (row.querySelector(actions) || row.matches('[data-pagelet^="FeedUnit"]')) return 'post';
+  if (isProtected(row) || row.closest(story)) return '';
+  if (row.matches(shelfMarkers)) return 'shelf';
+  if (row.querySelector(actions)) return 'interactive';
+  if (row.querySelector(shelfMarkers)) return 'shelf';
+  if (row.matches('[data-pagelet^="FeedUnit"]')) return 'post';
   if (row.parentElement?.matches('[role="feed"]') &&
       (row.matches('[role="article"]') || row.querySelector('[role="article"]'))) return 'post';
   return '';
 }
 
 function filterRow(row, type) {
-  if (hasDraft(row)) return false;
-  if (type === 'shelf' || row.matches(adMarkers) || row.querySelector(adMarkers)) return true;
-  if (row.querySelector(actions)) return false;
+  if (type === 'shelf' || row.matches(adMarkers) || row.querySelector(adMarkers)) return !hasDraft(row);
+  if (type === 'interactive') return false;
   const heading = row.querySelector('h2,[role=heading][aria-level="2"]');
   return !!heading && shelf.some(label => heading.matches('[aria-label="'+label+'"]') ||
-    (heading.childElementCount === 0 && heading.textContent.trim() === label));
+    (heading.childElementCount === 0 && heading.textContent.trim() === label)) && !hasDraft(row);
 }
 
 function decorateLayout(main, prefs) {
   const marked = [];
+
   function mark(node, name) {
     if (!node || node.hasAttribute(name)) return;
     node.setAttribute(name,'');
-    marked.push([node,name]);
+    marked.push([new WeakRef(node),name]);
+
   }
   main.dataset.fblLayout = prefs.theme;
   main.dataset.fblDensity = prefs.density;
@@ -100,7 +101,7 @@ function decorateLayout(main, prefs) {
     }
   }
   return () => {
-    for (const [node,name] of marked) node.removeAttribute(name);
+    for (const [ref,name] of marked) ref.deref()?.removeAttribute(name);
     main.removeAttribute('data-fbl-layout');
     main.removeAttribute('data-fbl-density');
     main.style.removeProperty('--fbl-width');

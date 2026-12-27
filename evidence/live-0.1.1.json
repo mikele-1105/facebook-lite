@@ -1,0 +1,258 @@
+{
+  "browser": "Chrome 159",
+  "platform": "macOS",
+  "sha256": {
+    "0.1.0": "2818299ba7295036557f064e6a94e25d4755ecc4a63080a9e0557eb92ea00140",
+    "0.1.1": "014e75a7a2e1de9b18c4bf50b01d6d7602002706957fe527524f62f743a0aa63"
+  },
+  "sampleOrder": [
+    "beforeScroll",
+    "afterScroll",
+    "after5sIdle"
+  ],
+  "samples": [
+    {
+      "version": "native",
+      "feedMs": 770,
+      "layoutMs": null,
+      "preLiteSideFrames": null,
+      "domContentLoadedMs": 2536,
+      "initialWidth": 744,
+      "scrollPx": 20000,
+      "scrollMs": 16096,
+      "scrollCpuSeconds": 6.93,
+      "idleCpuSeconds": 0.3,
+      "rssMiB": [
+        633,
+        807,
+        716
+      ],
+      "heapMiB": [
+        102,
+        134,
+        137
+      ],
+      "longTasks": 1,
+      "frames": 1934,
+      "frameGaps": 5,
+      "slots": 22,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.0",
+      "feedMs": 859,
+      "layoutMs": 2888,
+      "preLiteSideFrames": 227,
+      "domContentLoadedMs": 2881,
+      "initialWidth": 680,
+      "scrollPx": 20000,
+      "scrollMs": 16133,
+      "scrollCpuSeconds": 8.02,
+      "idleCpuSeconds": 0.78,
+      "rssMiB": [
+        705,
+        1097,
+        1124
+      ],
+      "heapMiB": [
+        113,
+        194,
+        188
+      ],
+      "longTasks": 0,
+      "frames": 1905,
+      "frameGaps": 5,
+      "slots": 40,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.1",
+      "feedMs": 1314,
+      "layoutMs": 1321,
+      "preLiteSideFrames": 0,
+      "domContentLoadedMs": 3082,
+      "initialWidth": 680,
+      "scrollPx": 20000,
+      "scrollMs": 16100,
+      "scrollCpuSeconds": 7.75,
+      "idleCpuSeconds": 0.53,
+      "rssMiB": [
+        593,
+        978,
+        914
+      ],
+      "heapMiB": [
+        84,
+        165,
+        159
+      ],
+      "longTasks": 1,
+      "frames": 1885,
+      "frameGaps": 8,
+      "slots": 40,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.0",
+      "feedMs": 1152,
+      "layoutMs": 2721,
+      "preLiteSideFrames": 109,
+      "domContentLoadedMs": 2713,
+      "initialWidth": 680,
+      "scrollPx": 20000,
+      "scrollMs": 16063,
+      "scrollCpuSeconds": 7.12,
+      "idleCpuSeconds": 0.49,
+      "rssMiB": [
+        531,
+        697,
+        674
+      ],
+      "heapMiB": [
+        150,
+        152,
+        141
+      ],
+      "longTasks": 1,
+      "frames": 1885,
+      "frameGaps": 8,
+      "slots": 40,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.1",
+      "feedMs": 911,
+      "layoutMs": 913,
+      "preLiteSideFrames": 0,
+      "domContentLoadedMs": 2780,
+      "initialWidth": 680,
+      "scrollPx": 19924,
+      "scrollMs": 16169,
+      "scrollCpuSeconds": 7.82,
+      "idleCpuSeconds": 1.47,
+      "rssMiB": [
+        514,
+        945,
+        800
+      ],
+      "heapMiB": [
+        110,
+        256,
+        132
+      ],
+      "longTasks": 1,
+      "frames": 1850,
+      "frameGaps": 12,
+      "slots": 41,
+      "rendererExited": true
+    },
+    {
+      "version": "native",
+      "feedMs": 887,
+      "layoutMs": null,
+      "preLiteSideFrames": null,
+      "domContentLoadedMs": 2760,
+      "initialWidth": 744,
+      "scrollPx": 19722,
+      "scrollMs": 16120,
+      "scrollCpuSeconds": 7.48,
+      "idleCpuSeconds": 0.63,
+      "rssMiB": [
+        543,
+        809,
+        778
+      ],
+      "heapMiB": [
+        93,
+        214,
+        201
+      ],
+      "longTasks": 1,
+      "frames": 1920,
+      "frameGaps": 4,
+      "slots": 40,
+      "rendererExited": true
+    },
+    {
+      "version": "0.1.1",
+      "feedMs": 928,
+      "layoutMs": 930,
+      "preLiteSideFrames": 0,
+      "domContentLoadedMs": 2836,
+      "initialWidth": 680,
+      "scrollPx": 20000,
+      "scrollMs": 16069,
+      "scrollCpuSeconds": 7.53,
+      "idleCpuSeconds": 0.5,
+      "rssMiB": [
+        531,
+        847,
+        818
+      ],
+      "heapMiB": [
+        98,
+        140,
+        155
+      ],
+      "longTasks": 4,
+      "frames": 1893,
+      "frameGaps": 8,
+      "slots": 40,
+      "rendererExited": true
+    },
+    {
+      "version": "native",
+      "feedMs": 773,
+      "layoutMs": null,
+      "preLiteSideFrames": null,
+      "domContentLoadedMs": 2460,
+      "initialWidth": 744,
+      "scrollPx": 20000,
+      "scrollMs": 16072,
+      "scrollCpuSeconds": 6.4,
+      "idleCpuSeconds": 0.67,
+      "rssMiB": [
+        600,
+        776,
+        761
+      ],
+      "heapMiB": [
+        90,
+        150,
+        156
+      ],
+      "longTasks": 0,
+      "frames": 1905,
+      "frameGaps": 2,
+      "slots": 35,
+      "rendererExited": false
+    },
+    {
+      "version": "0.1.0",
+      "feedMs": 742,
+      "layoutMs": 2580,
+      "preLiteSideFrames": 207,
+      "domContentLoadedMs": 2573,
+      "initialWidth": 680,
+      "scrollPx": 20000,
+      "scrollMs": 16210,
+      "scrollCpuSeconds": 6.43,
+      "idleCpuSeconds": 0.83,
+      "rssMiB": [
+        655,
+        871,
+        780
+      ],
+      "heapMiB": [
+        95,
+        181,
+        140
+      ],
+      "longTasks": 0,
+      "frames": 1911,
+      "frameGaps": 3,
+      "slots": 35,
+      "rendererExited": false
+    }
+  ]
+}

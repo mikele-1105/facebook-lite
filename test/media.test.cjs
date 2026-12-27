@@ -127,3 +127,16 @@ test('only selects a matching native video track once and respects automatic mod
     assert.equal(tracks[2].selected,false);
   }
 });
+
+test('releases lazy images on detachment and leaves pre-existing lazy loading intact',()=>{
+  const {post,module}=setup();
+  const normal=medium('img'), lazy=medium('img',{loading:'lazy'});
+  post.nodes=[normal,lazy];
+  module.scan(post);
+  assert.equal(normal.attrs.loading,'lazy');
+  post.nodes=[lazy];
+  module.scan(post);
+  assert.equal('loading' in normal.attrs,false);
+  module.stop();
+  assert.equal(lazy.attrs.loading,'lazy');
+});

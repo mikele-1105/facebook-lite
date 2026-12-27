@@ -1,0 +1,102 @@
+{
+  "sha256": "014e75a7a2e1de9b18c4bf50b01d6d7602002706957fe527524f62f743a0aa63",
+  "browser": "161.0.8219.4",
+  "samples": [
+    {
+      "lite": false,
+      "cycle": 1,
+      "dom": 5644,
+      "nodes": 7799,
+      "heap": 949868,
+      "listeners": 1
+    },
+    {
+      "lite": false,
+      "cycle": 2,
+      "dom": 5644,
+      "nodes": 7799,
+      "heap": 1833628,
+      "listeners": 14
+    },
+    {
+      "lite": false,
+      "cycle": 3,
+      "dom": 5644,
+      "nodes": 7799,
+      "heap": 1816764,
+      "listeners": 14
+    },
+    {
+      "lite": false,
+      "cycle": 4,
+      "dom": 5644,
+      "nodes": 7799,
+      "heap": 1801332,
+      "listeners": 14
+    },
+    {
+      "lite": false,
+      "cycle": 5,
+      "dom": 5644,
+      "nodes": 7799,
+      "heap": 1809732,
+      "listeners": 14
+    },
+    {
+      "lite": false,
+      "cycle": 6,
+      "dom": 5644,
+      "nodes": 7799,
+      "heap": 1821244,
+      "listeners": 14
+    },
+    {
+      "lite": true,
+      "cycle": 1,
+      "dom": 5657,
+      "nodes": 7816,
+      "heap": 1218772,
+      "listeners": 14
+    },
+    {
+      "lite": true,
+      "cycle": 2,
+      "dom": 5657,
+      "nodes": 7816,
+      "heap": 2001696,
+      "listeners": 27
+    },
+    {
+      "lite": true,
+      "cycle": 3,
+      "dom": 5657,
+      "nodes": 7816,
+      "heap": 2073896,
+      "listeners": 27
+    },
+    {
+      "lite": true,
+      "cycle": 4,
+      "dom": 5657,
+      "nodes": 7816,
+      "heap": 2072488,
+      "listeners": 27
+    },
+    {
+      "lite": true,
+      "cycle": 5,
+      "dom": 5657,
+      "nodes": 7816,
+      "heap": 2103992,
+      "listeners": 27
+    },
+    {
+      "lite": true,
+      "cycle": 6,
+      "dom": 5657,
+      "nodes": 7816,
+      "heap": 2112868,
+      "listeners": 27
+    }
+  ]
+}

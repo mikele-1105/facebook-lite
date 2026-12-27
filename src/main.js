@@ -1,6 +1,6 @@
 let prefs = preferences();
 try { prefs = preferences(JSON.parse(localStorage.getItem(storageKey))); } catch {}
-let current, url = '', scheduled = false, waiting = false;
+let current, url = '', scheduled = false;
 const mainSelector = 'main,[role="main"]';
 
 function activate(main) {
@@ -113,15 +113,16 @@ function activate(main) {
     expanded.add(row);
     for (const section of row.querySelectorAll('[data-fbl-collapsed]')) section.removeAttribute('data-fbl-collapsed');
   }
+  const picker = ['GIF','Sticker','Stickers','Nhãn dán','Comment with a GIF','Comment with a sticker','Bình luận bằng nhãn dán','Bình luận bằng file GIF'];
   function comments(row) {
-    const picker = ['GIF','Sticker','Stickers','Nhãn dán','Comment with a GIF','Comment with a sticker','Bình luận bằng nhãn dán','Bình luận bằng file GIF'];
     for (const button of row.querySelectorAll('button[aria-label],[role=button][aria-label]')) {
       if (picker.includes(button.getAttribute('aria-label')) && !isProtected(button) &&
           button.closest('[role=region],[role=article],[aria-label*="omment"],[aria-label*="ình luận"]')) button.setAttribute('data-fbl-picker','');
     }
+    const sections = row.querySelectorAll('[role=region][aria-label="Comments"],[role=region][aria-label="Bình luận"]');
+    if (!sections.length) return;
     const toggle = row.querySelector('[data-ad-rendering-role=comment_button],[aria-label="Comment"],[aria-label="Bình luận"]');
     const collapse = toggle && !expanded.has(row) && toggle.getAttribute('aria-expanded') !== 'true';
-    const sections = row.querySelectorAll('[role=region][aria-label="Comments"],[role=region][aria-label="Bình luận"]');
     for (const section of sections) {
       section.toggleAttribute('data-fbl-collapsed',!!collapse && !section.hidden && !hasDraft(section) && !section.contains(toggle));
     }
@@ -146,7 +147,7 @@ function activate(main) {
     if (!(row.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
     if (first.parentElement === row.parentElement) return true;
     return first.matches('[data-virtualized]') && row.matches('[data-virtualized]') &&
-      first.getBoundingClientRect().top >= 0 && scrollY === 0;
+      scrollY === 0 && first.getBoundingClientRect().top >= 0;
   }
   function inspect(row,initial) {
     if (!main.contains(row) || row.parentElement?.closest('[data-fbl-row]')) return forget(row);
@@ -180,7 +181,7 @@ function activate(main) {
     const candidates = new Set();
     for (const node of changed) {
       if (!main.contains(node)) continue;
-      const parent = node.closest('[data-fbl-row]') || node.closest(rowSelector);
+      const parent = rows.has(node) ? node : node.closest('[data-fbl-row]') || node.closest(rowSelector);
       if (parent && main.contains(parent)) candidates.add(parent);
       else for (const row of node.querySelectorAll(rowSelector)) candidates.add(row);
     }
@@ -200,10 +201,18 @@ function activate(main) {
     if (!frame) frame = requestAnimationFrame(()=>flush());
   }
   const observer = new MutationObserver(records=>{
+    let layoutChanged = false;
     for (const record of records) {
-      if (record.target.closest(protectedArea)) continue;
-      const row = record.target.closest('[data-fbl-row]') || record.target.closest(rowSelector);
-      if (record.target.closest(story)) storiesChanged = true;
+      const target = record.target;
+      if (record.type==='attributes' && (!prefs.comments || !target.matches('[data-ad-rendering-role=comment_button],[aria-label="Comment"],[aria-label="Bình luận"]'))) continue;
+      if (record.type==='childList' && record.addedNodes.length<=1 && record.removedNodes.length<=1 &&
+          record.addedNodes[0]?.nodeType!==1 && record.removedNodes[0]?.nodeType!==1 &&
+          !target.matches('h2,[role=heading]')) continue;
+      const known = target.closest('[data-fbl-row]');
+      if (known && changed.has(known)) continue;
+      if (target.closest(protectedArea)) continue;
+      const row = known || target.closest(rowSelector);
+      if (!row && target.closest(story)) storiesChanged = true;
       if (record.removedNodes.length && tracked.size && !storiesChanged) {
         for (const node of tracked) if (!main.contains(node)) storiesChanged = true;
       }
@@ -212,7 +221,7 @@ function activate(main) {
         for (const node of record.addedNodes) if (node.nodeType===1) {
           schedule(node);
           if (node.matches(story) || node.querySelector(story)) storiesChanged = true;
-          if (node.matches(composer) || node.querySelector(composer)) run('layout',layout);
+          if (node.matches(composer) || node.querySelector(composer)) layoutChanged = true;
         }
         if (record.removedNodes.length) {
           removed = true;
@@ -220,6 +229,7 @@ function activate(main) {
         }
       }
     }
+    if (layoutChanged) run('layout',layout);
   });
   function observe() {
     observer.observe(main,{childList:true, subtree:true, attributeFilter:['aria-expanded']});
@@ -282,18 +292,35 @@ function activate(main) {
   }
   toolbar = mountSettings(prefs,update,refresh,stats);
   if (prefs.enabled) mount();
-  return {main,stop(){teardown();toolbar();style.remove();}};
+  return {
+    main,
+    refreshLayout() { if (mounted) run('layout',layout); },
+    stop() { teardown(); toolbar(); style.remove(); }
+  };
 }
+
+const feedSelector = '[role=feed],'+rowSelector+','+composer+','+story;
+const shellSelector = '[role=navigation],[role=complementary],[role=banner]';
 
 function sync() {
   scheduled = false;
   url = location.href;
-  waiting = onFeed(new URL(url));
-  const main = waiting && !document.querySelector('input[type=password]') && document.querySelector(mainSelector);
+  const home = onFeed(new URL(url));
+  const main = home && document.body?.querySelector(mainSelector);
   if (current && current.main === main) return;
+  rootObserver.disconnect();
   current?.stop();
   current = null;
-  if (main && main.querySelector(rowSelector+', '+composer+', '+story)) current = activate(main);
+  if (!home) return;
+  if (main && main.querySelector(feedSelector) && !document.querySelector('input[type=password]')) {
+    current = activate(main);
+    // Watch the path to the feed for replacement, not every post and chat mutation.
+    for (let node = main.parentNode; node; node = node.parentNode) {
+      rootObserver.observe(node,{childList:true});
+    }
+  } else {
+    rootObserver.observe(document,{subtree:true,childList:true,attributeFilter:['role','data-virtualized','data-pagelet']});
+  }
 }
 
 function deferSync() {
@@ -303,16 +330,24 @@ function deferSync() {
   }
 }
 
-// Observe SPA navigation without replacing the host's History API.
-const rootObserver = new MutationObserver(() => {
-  if (url !== location.href || (current ? !current.main.isConnected : waiting)) deferSync();
+const rootObserver = new MutationObserver(records => {
+  if (url !== location.href || !current || !current.main.isConnected) return deferSync();
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node.nodeType===1 && (node.matches(shellSelector) || node.querySelector(shellSelector))) {
+        current.refreshLayout();
+        return;
+      }
+    }
+  }
 });
-function start() {
-  rootObserver.observe(document.body,{subtree:true,childList:true});
-  window.addEventListener('popstate',deferSync);
-  window.navigation?.addEventListener('currententrychange',deferSync);
-  if (!window.navigation) setInterval(()=>{if (!document.hidden && url!==location.href) sync();},600);
-  sync();
-}
-if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
-else start();
+
+window.addEventListener('popstate',deferSync);
+window.navigation?.addEventListener('currententrychange',deferSync);
+if (!window.navigation) setInterval(()=>{if (!document.hidden && url!==location.href) sync();},600);
+// Streaming HTML can paint before DOMContentLoaded. Start as soon as the feed exists.
+sync();
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{
+  if (current) current.refreshLayout();
+  else sync();
+},{once:true});

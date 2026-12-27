@@ -1,0 +1,53 @@
+{
+  "browser": "161.0.8219.4",
+  "samples": [
+    {
+      "sha256": "2818299ba7295036557f064e6a94e25d4755ecc4a63080a9e0557eb92ea00140",
+      "heapAfterGCBytes": 1988724,
+      "listeners": 33,
+      "nodes": 9063,
+      "mainMs": 204,
+      "scriptMs": 159
+    },
+    {
+      "sha256": "014e75a7a2e1de9b18c4bf50b01d6d7602002706957fe527524f62f743a0aa63",
+      "heapAfterGCBytes": 1731140,
+      "listeners": 27,
+      "nodes": 8916,
+      "mainMs": 114,
+      "scriptMs": 7
+    },
+    {
+      "sha256": "014e75a7a2e1de9b18c4bf50b01d6d7602002706957fe527524f62f743a0aa63",
+      "heapAfterGCBytes": 1730868,
+      "listeners": 27,
+      "nodes": 8916,
+      "mainMs": 39,
+      "scriptMs": 3
+    },
+    {
+      "sha256": "2818299ba7295036557f064e6a94e25d4755ecc4a63080a9e0557eb92ea00140",
+      "heapAfterGCBytes": 1988736,
+      "listeners": 33,
+      "nodes": 9063,
+      "mainMs": 168,
+      "scriptMs": 119
+    },
+    {
+      "sha256": "2818299ba7295036557f064e6a94e25d4755ecc4a63080a9e0557eb92ea00140",
+      "heapAfterGCBytes": 1988164,
+      "listeners": 33,
+      "nodes": 9063,
+      "mainMs": 158,
+      "scriptMs": 114
+    },
+    {
+      "sha256": "014e75a7a2e1de9b18c4bf50b01d6d7602002706957fe527524f62f743a0aa63",
+      "heapAfterGCBytes": 1731220,
+      "listeners": 27,
+      "nodes": 8916,
+      "mainMs": 94,
+      "scriptMs": 5
+    }
+  ]
+}

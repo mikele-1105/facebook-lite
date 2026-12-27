@@ -69,6 +69,43 @@ async function mutationCases(browser) {
   await page.close();
 }
 
+async function shellChanges(browser) {
+  const {page,check}=await fixture(browser);
+  const host=page.locator('#facebook-lite-settings');
+  await host.waitFor({state:'attached'});
+  assert.equal(await host.locator('dialog').count(),0);
+  await host.locator('#open').click();
+  await host.locator('#close').click();
+  await host.locator('#open').click();
+  assert.equal(await host.locator('dialog').count(),1);
+  await host.locator('#close').click();
+
+  await page.evaluate(()=>{
+    const side=document.createElement('aside');
+    side.id='late-side';
+    side.setAttribute('role','complementary');
+    side.textContent='Sidebar';
+    document.querySelector('main').after(side);
+  });
+  await page.waitForSelector('#late-side[data-fbl-side]',{state:'attached'});
+  await page.evaluate(()=>{
+    window.previousMain=document.querySelector('main');
+    const main=document.createElement('main');
+    const feed=document.createElement('section');
+    feed.setAttribute('role','feed');
+    main.append(feed);
+    previousMain.replaceWith(main);
+  });
+  await page.waitForSelector('main[data-fbl-layout]',{state:'attached'});
+  assert.equal(await page.evaluate(()=>previousMain.hasAttribute('data-fbl-layout')),false);
+  assert.equal(await host.count(),1);
+  await page.evaluate(()=>window.fixture.route('/messages/'));
+  await host.waitFor({state:'detached'});
+  assert.ok(await page.locator('#late-side').isVisible());
+  check();
+  await page.close();
+}
+
 async function failureCase(browser) {
   const {page,check}=await fixture(browser,{prepare:()=>{
     window.IntersectionObserver=class {constructor(){throw Error('fixture only')}};
@@ -108,7 +145,7 @@ async function routeCases(browser) {
   for(const engine of [chromium,firefox]) {
     const browser=await engine.launch();
     try {
-      await mutationCases(browser);await failureCase(browser);await routeCases(browser);
+      await mutationCases(browser);await shellChanges(browser);await failureCase(browser);await routeCases(browser);
       console.log(engine.name(),'nested DOM, draft guard, failure isolation, SPA cleanup OK');
     } finally {await browser.close()}
   }

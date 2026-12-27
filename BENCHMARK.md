@@ -1,4 +1,63 @@
-# Kiểm thử Facebook Lite 0.1.0
+# Kiểm thử Facebook Lite 0.1.1
+
+## Facebook thật trên Chrome
+
+**Bản 0.1.1 áp dụng bố cục sớm hơn. Kết quả khi cuộn chưa cho thấy giảm CPU hay RAM.** Cả ba lượt của 0.1.1 đều không ghi nhận khung hình nào hiện hai thanh bên trước khi bật Lite. Khoảng thời gian từ khi phát hiện dấu hiệu bảng tin đến khi đánh dấu bố cục Lite lần lượt là 7, 2 và 2 ms. Đây là thời gian sau khi phát hiện bảng tin, không phải tổng thời gian tải trang.
+
+Trung vị của [9 lượt đo](evidence/live-0.1.1.json), mỗi cấu hình 3 lượt.
+
+| Chỉ số | Facebook gốc | 0.1.0 | 0.1.1 |
+| --- | ---: | ---: | ---: |
+| Từ khi phát hiện bảng tin đến bố cục Lite | N/A | 1.838 ms | 2 ms |
+| Khung có thanh bên trước khi bật Lite | N/A | 207 | 0 |
+| RSS trước khi cuộn | 600 MiB | 655 MiB | 531 MiB |
+| CPU trong khoảng 16 giây cuộn | 6,93 s | 7,12 s | 7,75 s |
+| RSS ngay sau khi cuộn | 807 MiB | 871 MiB | 945 MiB |
+| Heap JS ngay sau khi cuộn | 150 MiB | 181 MiB | 165 MiB |
+| CPU trong 5 giây nghỉ sau khi cuộn | 0,63 s | 0,78 s | 0,53 s |
+| RSS sau 5 giây nghỉ | 761 MiB | 780 MiB | 818 MiB |
+| Khoảng giữa các khung trên 33,4 ms khi cuộn | 4 | 5 | 8 |
+
+So với 0.1.0, trung vị RSS trước khi cuộn và CPU lúc nghỉ thấp hơn. CPU khi cuộn và RSS cuối lượt lại cao hơn khoảng 9% mỗi chỉ số. Nội dung, video, cache và thời điểm thu gom rác thay đổi theo lượt. Chrome có thể tái sử dụng tiến trình. RSS cuối lượt của riêng bản 0.1.0 dao động từ 697 đến 1.097 MiB. Với ba lượt mỗi cấu hình, chưa đủ dữ liệu để quy các chênh lệch tài nguyên cho riêng script.
+
+### Cách đo
+
+Đo trong Chrome 159 trên macOS, cùng phiên đã đăng nhập. Chrome DevTools nạp mã vào tài liệu mới qua `initScript`. Thử ba cấu hình theo thứ tự luân phiên, mỗi lần chỉ cuộn một tab. Không gửi tin nhắn, thích, bình luận hoặc chia sẻ. Chỉ lưu số liệu tổng hợp.
+
+Mỗi lượt chờ ít nhất 10,5 giây tính từ lúc điều hướng, cuộn 40 lần, mỗi lần 500 px cách nhau 400 ms, rồi nghỉ 5 giây. Facebook tự điều chỉnh vị trí khi tái sử dụng vùng chứa nên quãng đường thực tế có thể chênh lệch. Loại lượt có thao tác của người dùng. Số khung hình trước khi Lite bật được lấy từ các lần gọi `requestAnimationFrame` trong 8,5 giây đầu, kiểm tra chiều rộng bảng tin và hai thanh bên. Phiên thử này không đo độ trễ do Tampermonkey hoặc Violentmonkey chèn mã.
+
+Đo thời gian CPU tích lũy và bộ nhớ thường trú (RSS) bằng `ps` trên máy, chọn tiến trình render có mức tăng CPU rõ rệt khi mở tab. CPU khi cuộn là hiệu giữa hai lần lấy mẫu, tính bằng giây CPU. RSS là ảnh chụp tại từng thời điểm, có thể bao gồm bộ nhớ dùng chung. Chưa tính toàn bộ RAM hay CPU của Chrome, GPU và các tiến trình khác. Bộ nhớ JavaScript trên trang thật lấy từ `performance.memory` mà không ép thu gom rác.
+
+## Đối chứng trên trang giả lập
+
+Bài `test/startup.cjs` giữ trình phân tích HTML ở trạng thái đang tải và kiểm tra trực tiếp bố cục trong khung hình đầu có bảng tin. `npm run smoke` chạy bài này cùng các kiểm thử tương tác, chuyển trang và khôi phục trạng thái trên Chromium và Firefox.
+
+Bài `test/churn.cjs` thêm 1.000 thẻ ảnh không có nguồn tải vào 100 mục, đo heap sau thu gom rác, rồi thay đổi bộ đếm văn bản trong 60 khung hình. Kịch bản này tập trung vào việc lưu trạng thái ảnh và xử lý thay đổi DOM. Để so sánh cùng dữ liệu, chạy sau khi cài môi trường theo [README](README.md#phát-triển).
+
+```sh
+npm run build
+mkdir -p test-results
+git show 5e394b5:facebook-lite.user.js > test-results/baseline.user.js
+node test/churn.cjs test-results/baseline.user.js
+```
+
+[Sáu lượt đo trên cùng dữ liệu](evidence/churn-0.1.1.json) cho các trung vị sau, với ba lượt mỗi bản.
+
+| Chỉ số | 0.1.0 | 0.1.1 |
+| --- | ---: | ---: |
+| Thời gian luồng chính bận | 168 ms | 94 ms |
+| Thời gian chạy JavaScript | 119 ms | 5 ms |
+| Heap JS sau thu gom rác | 1.988.724 byte | 1.731.140 byte |
+| Node | 9.063 | 8.916 |
+| Listener | 33 | 27 |
+
+Trong kịch bản này, thời gian luồng chính bận giảm 44% và heap JS giảm 13%. Bản mới bỏ qua các thay đổi văn bản thông thường, không tạo hàm khôi phục riêng cho từng ảnh và hoãn tạo hộp cài đặt đến khi mở lần đầu. Các số này chỉ phản ánh trang giả lập có nhiều cập nhật văn bản và ảnh, không đại diện cho toàn bộ Facebook.
+
+[Bài cuộn 500 mục](evidence/benchmark-0.1.1.json) ghi nhận 324 ms luồng chính bận ở chặng cuối với 0.1.1 và 256 ms ở bản gốc. Bố cục Lite cần 128 khoảng giữa các khung, bản gốc cần 116. [Bài thay 100 mục sáu lần](evidence/recycle-0.1.1.json) ghi nhận 7.816 node và 27 listener từ vòng hai đến vòng sáu. [Bài chạy nền 30 giây](evidence/idle-0.1.1.json) giữ vị trí cuộn và bản nháp trên cả hai tab giả lập. Lượt 30 phút ở phần dưới thuộc phiên bản trước.
+
+---
+
+# Kết quả cũ của Facebook Lite 0.1.0
 
 **Bản thử nghiệm chưa chứng minh đạt các mục tiêu giảm tài nguyên.** Trong kịch bản 500 bài giả lập, Chrome bỏ qua phần hiển thị của 489 bài ở xa và 4 mục bị lọc. Thời gian luồng chính bận khi cuộn cao hơn mẫu gốc. Ẩn nội dung không giải phóng DOM hay dữ liệu React.
 
@@ -30,7 +89,7 @@ Chạy `npm run recycle`. Thay toàn bộ 100 bài giả lập sáu lần liên 
 
 ## Chạy nền
 
-Chạy `npm run background`. Hai tab Chromium dùng cùng nội dung 100 bài, giữ bản nháp chat giả và vị trí cuộn, sau đó đưa tab trống lên trước. Mỗi phút kiểm tra `document.hidden`, trạng thái module nền, sự tồn tại của cửa sổ chat và các bộ đếm DevTools. Theo dõi sự kiện thay đổi trạng thái hiển thị trong suốt lượt chạy. Khi quay lại kiểm tra vị trí cuộn và bản nháp. Thử nhanh bằng `SECONDS_IDLE=5 npm run background`.
+Lượt 30 phút dưới đây dùng bản 0.1.0. Chạy `npm run background` để đo lại. Hai tab Chromium dùng cùng nội dung 100 bài, giữ bản nháp chat giả và vị trí cuộn, sau đó đưa tab trống lên trước. Mỗi phút kiểm tra `document.hidden`, trạng thái module nền, sự tồn tại của cửa sổ chat và các bộ đếm DevTools. Theo dõi sự kiện thay đổi trạng thái hiển thị trong suốt lượt chạy. Khi quay lại kiểm tra vị trí cuộn và bản nháp. Thử nhanh bằng `SECONDS_IDLE=5 npm run background`.
 
 [Kết quả 30 phút](evidence/idle.json) gồm 31 lần đo từ giây 0 đến giây 1.800. Cả hai tab đều ẩn liên tục. Lite vào chế độ nền và thoát chế độ này khi mở lại. Hai tab giữ nguyên bản nháp chat và vị trí cuộn. Chênh lệch bộ đếm `TaskDuration` từ đầu đến cuối là 113,3 ms ở bản gốc và 106,2 ms ở Lite. Tải nền rất thấp, bao gồm cả chi phí lấy mẫu, nên chưa thể suy ra mức giảm CPU khi dùng Facebook.
 

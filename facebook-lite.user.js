@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Facebook Lite
 // @namespace    local.facebook-lite
-// @version      0.1.0
+// @version      0.1.1
 // @description  Bảng tin Facebook một cột, giữ Messenger và các nút tương tác gốc.
 // @updateURL    https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
 // @downloadURL  https://raw.githubusercontent.com/mikele-1105/facebook-lite/main/facebook-lite.user.js
@@ -62,36 +62,15 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     return () => host.remove();
   }
 
-  const dialog = element('dialog', '', 'settings');
-  dialog.setAttribute('aria-labelledby', 'title');
-  const title = element('h2', 'Facebook Lite', 'title');
-  const header = element('header');
-  header.append(title, button('close', 'Đóng cài đặt', () => dialog.close(), 'M6 6l12 12M18 6L6 18'));
-  const content = element('div', '', 'content');
-  const footer = element('footer');
-  const refresh = () => {
-    dialog.close();
+  host.dataset.theme = current.theme;
+  let showDialog;
+  function refresh() {
+    root.querySelector('dialog')?.close();
     onRefresh();
-  };
-  footer.append(button('restore', 'Dùng Facebook gốc', power), button('refresh-feed', 'Làm mới bảng tin', refresh));
-  dialog.append(header, content, footer);
-  root.append(dialog);
-
-  const debug = element('section', '', 'debug-stats');
-  const readings = element('div');
-  readings.setAttribute('aria-live', 'polite');
-  debug.append(readings, button('read-stats', 'Cập nhật số liệu', updateStats));
-  function updateStats() {
-    if (!current.debug || !dialog.open) return;
-    const { posts, rendered, hidden, errors } = stats();
-    const summary = element('p', posts + ' bài · ' + rendered + ' đang hiển thị · ' + hidden + ' đã ẩn');
-    readings.replaceChildren(summary);
-    if (errors.length) readings.append(element('p', 'Đã tắt do lỗi (' + errors.join(', ') + ')'));
   }
-
   const open = button('open', 'Cài đặt Facebook Lite', () => {
-    dialog.showModal();
-    updateStats();
+    showDialog ??= buildDialog();
+    showDialog();
   }, 'M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M14 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0');
   open.append('Lite');
   open.setAttribute('aria-haspopup', 'dialog');
@@ -99,79 +78,108 @@ function mountSettings(prefs, onChange, onRefresh, stats) {
     button('refresh', 'Làm mới bảng tin', refresh, 'M20 4v6h-6m6 0a8 8 0 1 0 0 5'),
     button('power', 'Dùng Facebook gốc', power, 'M12 2v9M7 5a9 9 0 1 0 10 0'));
 
-  function addField(name, label, input) {
-    const row = element('label', label);
-    input.name = name;
-    row.append(input);
-    content.append(row);
-    return row;
-  }
-  function select(name, label, options) {
-    const input = element('select');
-    for (const [value, text] of Object.entries(options)) {
-      const option = element('option', text);
-      option.value = value;
-      input.append(option);
+  function buildDialog() {
+    const dialog = element('dialog', '', 'settings');
+    dialog.setAttribute('aria-labelledby', 'title');
+    const title = element('h2', 'Facebook Lite', 'title');
+    const header = element('header');
+    header.append(title, button('close', 'Đóng cài đặt', () => dialog.close(), 'M6 6l12 12M18 6L6 18'));
+    const content = element('div', '', 'content');
+    const footer = element('footer');
+    footer.append(button('restore', 'Dùng Facebook gốc', power), button('refresh-feed', 'Làm mới bảng tin', refresh));
+    dialog.append(header, content, footer);
+    root.append(dialog);
+
+    const debug = element('section', '', 'debug-stats');
+    const readings = element('div');
+    readings.setAttribute('aria-live', 'polite');
+    debug.append(readings, button('read-stats', 'Cập nhật số liệu', updateStats));
+    function updateStats() {
+      if (!current.debug || !dialog.open) return;
+      const { posts, rendered, hidden, errors } = stats();
+      const summary = element('p', posts + ' bài · ' + rendered + ' đang hiển thị · ' + hidden + ' đã ẩn');
+      readings.replaceChildren(summary);
+      if (errors.length) readings.append(element('p', 'Đã tắt do lỗi (' + errors.join(', ') + ')'));
     }
-    input.value = current[name];
-    addField(name, label, input);
-  }
-  function toggle(name, label) {
-    const input = element('input');
-    input.type = 'checkbox';
-    input.checked = current[name];
-    addField(name, label, input);
-  }
 
-  content.append(element('h3', 'Giao diện'));
-  select('theme', 'Chủ đề', { system: 'Hệ thống', light: 'Sáng', dark: 'Tối' });
-  select('density', 'Mật độ', { compact: 'Gọn', normal: 'Vừa', comfortable: 'Thoáng' });
-  const width = element('input');
-  width.type = 'range';
-  width.min = '500';
-  width.max = '900';
-  width.step = '10';
-  width.value = current.width;
-  const widthLabel = addField('width', 'Chiều rộng', width);
-  const output = element('span', '', 'width-value');
-  output.setAttribute('aria-hidden', 'true');
-  widthLabel.append(output);
-  function displayWidth() {
-    output.textContent = width.value + ' px';
-    width.setAttribute('aria-valuetext', output.textContent);
-  }
-  width.addEventListener('input', displayWidth);
-  displayWidth();
-  select('videoQuality', 'Video ưu tiên', { auto: 'Tự động', 480: '480p', 720: '720p', 1080: '1080p' });
+    function addField(name, label, input) {
+      const row = element('label', label);
+      input.name = name;
+      row.append(input);
+      content.append(row);
+      return row;
+    }
+    function select(name, label, options) {
+      const input = element('select');
+      for (const [value, text] of Object.entries(options)) {
+        const option = element('option', text);
+        option.value = value;
+        input.append(option);
+      }
+      input.value = current[name];
+      addField(name, label, input);
+    }
+    function toggle(name, label) {
+      const input = element('input');
+      input.type = 'checkbox';
+      input.checked = current[name];
+      addField(name, label, input);
+    }
 
-  content.append(element('h3', 'Bảng tin'));
-  toggle('layout', 'Bố cục một cột');
-  toggle('filters', 'Lọc nội dung thừa');
-  toggle('virtual', 'Chỉ hiển thị bài gần vùng xem');
-  toggle('media', 'Tối ưu ảnh và video');
-  toggle('comments', 'Thu gọn bình luận');
-  toggle('manual', 'Làm mới thủ công');
-  toggle('background', 'Giảm hoạt động khi chạy nền');
-  toggle('debug', 'Chẩn đoán hiệu năng');
-  content.append(debug);
+    content.append(element('h3', 'Giao diện'));
+    select('theme', 'Chủ đề', { system: 'Hệ thống', light: 'Sáng', dark: 'Tối' });
+    select('density', 'Mật độ', { compact: 'Gọn', normal: 'Vừa', comfortable: 'Thoáng' });
+    const width = element('input');
+    width.type = 'range';
+    width.min = '500';
+    width.max = '900';
+    width.step = '10';
+    width.value = current.width;
+    const widthLabel = addField('width', 'Chiều rộng', width);
+    const output = element('span', '', 'width-value');
+    output.setAttribute('aria-hidden', 'true');
+    widthLabel.append(output);
+    function displayWidth() {
+      output.textContent = width.value + ' px';
+      width.setAttribute('aria-valuetext', output.textContent);
+    }
+    width.addEventListener('input', displayWidth);
+    displayWidth();
+    select('videoQuality', 'Video ưu tiên', { auto: 'Tự động', 480: '480p', 720: '720p', 1080: '1080p' });
 
-  function sync() {
-    host.dataset.theme = current.theme;
-    debug.hidden = !current.debug;
-    updateStats();
-  }
-  content.addEventListener('change', event => {
-    const field = event.target;
-    if (!field.name) return;
-    const value = field.type === 'checkbox' ? field.checked :
-      field.type === 'range' ? field.valueAsNumber : field.value;
-    current = { ...current, [field.name]: value };
-    onChange(current);
+    content.append(element('h3', 'Bảng tin'));
+    toggle('layout', 'Bố cục một cột');
+    toggle('filters', 'Lọc nội dung thừa');
+    toggle('virtual', 'Chỉ hiển thị bài gần vùng xem');
+    toggle('media', 'Tối ưu ảnh và video');
+    toggle('comments', 'Thu gọn bình luận');
+    toggle('manual', 'Làm mới thủ công');
+    toggle('background', 'Giảm hoạt động khi chạy nền');
+    toggle('debug', 'Chẩn đoán hiệu năng');
+    content.append(debug);
+
+    function sync() {
+      host.dataset.theme = current.theme;
+      debug.hidden = !current.debug;
+      updateStats();
+    }
+    content.addEventListener('change', event => {
+      const field = event.target;
+      if (!field.name) return;
+      const value = field.type === 'checkbox' ? field.checked :
+        field.type === 'range' ? field.valueAsNumber : field.value;
+      current = { ...current, [field.name]: value };
+      onChange(current);
+      sync();
+    });
     sync();
-  });
-  sync();
+    return () => {
+      dialog.showModal();
+      updateStats();
+    };
+  }
   return () => {
-    dialog.close();
+    root.querySelector('dialog')?.close();
     host.remove();
   };
 }
@@ -222,31 +230,32 @@ function hasDraft(node) {
 }
 
 function classify(row) {
-  if (isProtected(row) || row.matches(story) || row.closest(story)) return '';
-  if (row.matches(shelfMarkers) || row.querySelector(shelfMarkers)) {
-    if (!row.querySelector(actions) || row.matches(shelfMarkers)) return 'shelf';
-  }
-  if (row.querySelector(actions) || row.matches('[data-pagelet^="FeedUnit"]')) return 'post';
+  if (isProtected(row) || row.closest(story)) return '';
+  if (row.matches(shelfMarkers)) return 'shelf';
+  if (row.querySelector(actions)) return 'interactive';
+  if (row.querySelector(shelfMarkers)) return 'shelf';
+  if (row.matches('[data-pagelet^="FeedUnit"]')) return 'post';
   if (row.parentElement?.matches('[role="feed"]') &&
       (row.matches('[role="article"]') || row.querySelector('[role="article"]'))) return 'post';
   return '';
 }
 
 function filterRow(row, type) {
-  if (hasDraft(row)) return false;
-  if (type === 'shelf' || row.matches(adMarkers) || row.querySelector(adMarkers)) return true;
-  if (row.querySelector(actions)) return false;
+  if (type === 'shelf' || row.matches(adMarkers) || row.querySelector(adMarkers)) return !hasDraft(row);
+  if (type === 'interactive') return false;
   const heading = row.querySelector('h2,[role=heading][aria-level="2"]');
   return !!heading && shelf.some(label => heading.matches('[aria-label="'+label+'"]') ||
-    (heading.childElementCount === 0 && heading.textContent.trim() === label));
+    (heading.childElementCount === 0 && heading.textContent.trim() === label)) && !hasDraft(row);
 }
 
 function decorateLayout(main, prefs) {
   const marked = [];
+
   function mark(node, name) {
     if (!node || node.hasAttribute(name)) return;
     node.setAttribute(name,'');
-    marked.push([node,name]);
+    marked.push([new WeakRef(node),name]);
+
   }
   main.dataset.fblLayout = prefs.theme;
   main.dataset.fblDensity = prefs.density;
@@ -278,7 +287,7 @@ function decorateLayout(main, prefs) {
     }
   }
   return () => {
-    for (const [node,name] of marked) node.removeAttribute(name);
+    for (const [ref,name] of marked) ref.deref()?.removeAttribute(name);
     main.removeAttribute('data-fbl-layout');
     main.removeAttribute('data-fbl-density');
     main.style.removeProperty('--fbl-width');
@@ -360,6 +369,11 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
 
   function manage(post, node) {
+    if (node.localName === 'img') {
+      const loading = node.getAttribute('loading');
+      if (loading !== 'lazy') node.setAttribute('loading','lazy');
+      return loading;
+    }
     const restore = [];
     function change(name, value) {
       const before = node.getAttribute(name);
@@ -371,24 +385,27 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
       });
     }
 
-    if (node.localName === 'img') {
-      change('loading', 'lazy');
-    } else {
-      const state = {post, visible:true, intentUntil:0};
-      videos.set(node, state);
-      change('autoplay', null);
-      change('preload', 'none');
-      pause(node);
-      observer.observe(node);
-      restore.push(() => {
-        observer.unobserve(node);
-        videos.delete(node);
-        try { state.restoreQuality?.(); } catch { /* Track removed during a stream change. */ }
-      });
-    }
+    const state = {post, visible:true, intentUntil:0};
+    videos.set(node, state);
+    change('autoplay', null);
+    change('preload', 'none');
+    pause(node);
+    observer.observe(node);
+    restore.push(() => {
+      observer.unobserve(node);
+      videos.delete(node);
+      try { state.restoreQuality?.(); } catch { /* Track removed during a stream change. */ }
+    });
     return () => {
       for (const undo of restore.reverse()) undo();
     };
+  }
+
+  function restoreMedium(node, original) {
+    if (node.localName === 'video') return original();
+    if (original === 'lazy' || node.getAttribute('loading') !== 'lazy') return;
+    if (original === null) node.removeAttribute('loading');
+    else node.setAttribute('loading',original);
   }
 
   const handleIntent = event=>run('media',()=>intent(event));
@@ -403,30 +420,34 @@ function mediaModule(feed, prefs, run = (_,task)=>task()) {
   }
   function scan(post) {
     if (isProtected(post)) return remove(post);
-    const next = new Set(Array.from(post.querySelectorAll('video,img')).filter(n => !isProtected(n)));
-    if (!next.size) return remove(post);
+    const next = post.querySelectorAll('video,img');
+    if (!next.length) return remove(post);
     const entry = posts.get(post) || { media:new Map(), listening:false };
     posts.set(post, entry);
     const {media} = entry;
-    const hasVideo = [...next].some(node => node.localName === 'video');
-    if (hasVideo !== entry.listening) listen(post, hasVideo);
-    entry.listening = hasVideo;
-    for (const [node, undo] of media) {
-      if (!next.has(node)) {
-        undo();
+    for (const [node, original] of media) {
+      if (!post.contains(node) || isProtected(node)) {
+        restoreMedium(node, original);
         media.delete(node);
       }
     }
+    let hasVideo = false;
     for (const node of next) {
-      if (!media.has(node)) media.set(node, manage(post, node));
+      if (!media.has(node)) {
+        if (isProtected(node)) continue;
+        media.set(node, manage(post, node));
+      }
+      if (node.localName === 'video') hasVideo = true;
     }
+    if (hasVideo !== entry.listening) listen(post, hasVideo);
+    entry.listening = hasVideo;
   }
 
   function remove(post) {
     const entry = posts.get(post);
     if (!entry) return;
     if (entry.listening) listen(post, false);
-    for (const undo of entry.media.values()) undo();
+    for (const [node, original] of entry.media) restoreMedium(node, original);
     posts.delete(post);
   }
 
@@ -458,7 +479,7 @@ function renderedRow(row) {
 
 let prefs = preferences();
 try { prefs = preferences(JSON.parse(localStorage.getItem(storageKey))); } catch {}
-let current, url = '', scheduled = false, waiting = false;
+let current, url = '', scheduled = false;
 const mainSelector = 'main,[role="main"]';
 
 function activate(main) {
@@ -571,15 +592,16 @@ function activate(main) {
     expanded.add(row);
     for (const section of row.querySelectorAll('[data-fbl-collapsed]')) section.removeAttribute('data-fbl-collapsed');
   }
+  const picker = ['GIF','Sticker','Stickers','Nhãn dán','Comment with a GIF','Comment with a sticker','Bình luận bằng nhãn dán','Bình luận bằng file GIF'];
   function comments(row) {
-    const picker = ['GIF','Sticker','Stickers','Nhãn dán','Comment with a GIF','Comment with a sticker','Bình luận bằng nhãn dán','Bình luận bằng file GIF'];
     for (const button of row.querySelectorAll('button[aria-label],[role=button][aria-label]')) {
       if (picker.includes(button.getAttribute('aria-label')) && !isProtected(button) &&
           button.closest('[role=region],[role=article],[aria-label*="omment"],[aria-label*="ình luận"]')) button.setAttribute('data-fbl-picker','');
     }
+    const sections = row.querySelectorAll('[role=region][aria-label="Comments"],[role=region][aria-label="Bình luận"]');
+    if (!sections.length) return;
     const toggle = row.querySelector('[data-ad-rendering-role=comment_button],[aria-label="Comment"],[aria-label="Bình luận"]');
     const collapse = toggle && !expanded.has(row) && toggle.getAttribute('aria-expanded') !== 'true';
-    const sections = row.querySelectorAll('[role=region][aria-label="Comments"],[role=region][aria-label="Bình luận"]');
     for (const section of sections) {
       section.toggleAttribute('data-fbl-collapsed',!!collapse && !section.hidden && !hasDraft(section) && !section.contains(toggle));
     }
@@ -604,7 +626,7 @@ function activate(main) {
     if (!(row.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
     if (first.parentElement === row.parentElement) return true;
     return first.matches('[data-virtualized]') && row.matches('[data-virtualized]') &&
-      first.getBoundingClientRect().top >= 0 && scrollY === 0;
+      scrollY === 0 && first.getBoundingClientRect().top >= 0;
   }
   function inspect(row,initial) {
     if (!main.contains(row) || row.parentElement?.closest('[data-fbl-row]')) return forget(row);
@@ -638,7 +660,7 @@ function activate(main) {
     const candidates = new Set();
     for (const node of changed) {
       if (!main.contains(node)) continue;
-      const parent = node.closest('[data-fbl-row]') || node.closest(rowSelector);
+      const parent = rows.has(node) ? node : node.closest('[data-fbl-row]') || node.closest(rowSelector);
       if (parent && main.contains(parent)) candidates.add(parent);
       else for (const row of node.querySelectorAll(rowSelector)) candidates.add(row);
     }
@@ -658,10 +680,18 @@ function activate(main) {
     if (!frame) frame = requestAnimationFrame(()=>flush());
   }
   const observer = new MutationObserver(records=>{
+    let layoutChanged = false;
     for (const record of records) {
-      if (record.target.closest(protectedArea)) continue;
-      const row = record.target.closest('[data-fbl-row]') || record.target.closest(rowSelector);
-      if (record.target.closest(story)) storiesChanged = true;
+      const target = record.target;
+      if (record.type==='attributes' && (!prefs.comments || !target.matches('[data-ad-rendering-role=comment_button],[aria-label="Comment"],[aria-label="Bình luận"]'))) continue;
+      if (record.type==='childList' && record.addedNodes.length<=1 && record.removedNodes.length<=1 &&
+          record.addedNodes[0]?.nodeType!==1 && record.removedNodes[0]?.nodeType!==1 &&
+          !target.matches('h2,[role=heading]')) continue;
+      const known = target.closest('[data-fbl-row]');
+      if (known && changed.has(known)) continue;
+      if (target.closest(protectedArea)) continue;
+      const row = known || target.closest(rowSelector);
+      if (!row && target.closest(story)) storiesChanged = true;
       if (record.removedNodes.length && tracked.size && !storiesChanged) {
         for (const node of tracked) if (!main.contains(node)) storiesChanged = true;
       }
@@ -670,7 +700,7 @@ function activate(main) {
         for (const node of record.addedNodes) if (node.nodeType===1) {
           schedule(node);
           if (node.matches(story) || node.querySelector(story)) storiesChanged = true;
-          if (node.matches(composer) || node.querySelector(composer)) run('layout',layout);
+          if (node.matches(composer) || node.querySelector(composer)) layoutChanged = true;
         }
         if (record.removedNodes.length) {
           removed = true;
@@ -678,6 +708,7 @@ function activate(main) {
         }
       }
     }
+    if (layoutChanged) run('layout',layout);
   });
   function observe() {
     observer.observe(main,{childList:true, subtree:true, attributeFilter:['aria-expanded']});
@@ -740,18 +771,35 @@ function activate(main) {
   }
   toolbar = mountSettings(prefs,update,refresh,stats);
   if (prefs.enabled) mount();
-  return {main,stop(){teardown();toolbar();style.remove();}};
+  return {
+    main,
+    refreshLayout() { if (mounted) run('layout',layout); },
+    stop() { teardown(); toolbar(); style.remove(); }
+  };
 }
+
+const feedSelector = '[role=feed],'+rowSelector+','+composer+','+story;
+const shellSelector = '[role=navigation],[role=complementary],[role=banner]';
 
 function sync() {
   scheduled = false;
   url = location.href;
-  waiting = onFeed(new URL(url));
-  const main = waiting && !document.querySelector('input[type=password]') && document.querySelector(mainSelector);
+  const home = onFeed(new URL(url));
+  const main = home && document.body?.querySelector(mainSelector);
   if (current && current.main === main) return;
+  rootObserver.disconnect();
   current?.stop();
   current = null;
-  if (main && main.querySelector(rowSelector+', '+composer+', '+story)) current = activate(main);
+  if (!home) return;
+  if (main && main.querySelector(feedSelector) && !document.querySelector('input[type=password]')) {
+    current = activate(main);
+    // Watch the path to the feed for replacement, not every post and chat mutation.
+    for (let node = main.parentNode; node; node = node.parentNode) {
+      rootObserver.observe(node,{childList:true});
+    }
+  } else {
+    rootObserver.observe(document,{subtree:true,childList:true,attributeFilter:['role','data-virtualized','data-pagelet']});
+  }
 }
 
 function deferSync() {
@@ -761,18 +809,26 @@ function deferSync() {
   }
 }
 
-// Observe SPA navigation without replacing the host's History API.
-const rootObserver = new MutationObserver(() => {
-  if (url !== location.href || (current ? !current.main.isConnected : waiting)) deferSync();
+const rootObserver = new MutationObserver(records => {
+  if (url !== location.href || !current || !current.main.isConnected) return deferSync();
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node.nodeType===1 && (node.matches(shellSelector) || node.querySelector(shellSelector))) {
+        current.refreshLayout();
+        return;
+      }
+    }
+  }
 });
-function start() {
-  rootObserver.observe(document.body,{subtree:true,childList:true});
-  window.addEventListener('popstate',deferSync);
-  window.navigation?.addEventListener('currententrychange',deferSync);
-  if (!window.navigation) setInterval(()=>{if (!document.hidden && url!==location.href) sync();},600);
-  sync();
-}
-if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
-else start();
+
+window.addEventListener('popstate',deferSync);
+window.navigation?.addEventListener('currententrychange',deferSync);
+if (!window.navigation) setInterval(()=>{if (!document.hidden && url!==location.href) sync();},600);
+// Streaming HTML can paint before DOMContentLoaded. Start as soon as the feed exists.
+sync();
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>{
+  if (current) current.refreshLayout();
+  else sync();
+},{once:true});
 
 })();

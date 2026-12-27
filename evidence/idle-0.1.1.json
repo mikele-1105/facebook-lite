@@ -1,0 +1,69 @@
+{
+  "sha256": "014e75a7a2e1de9b18c4bf50b01d6d7602002706957fe527524f62f743a0aa63",
+  "samples": [
+    {
+      "elapsed": 0.0027090840000000755,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 1533740,
+          "taskSeconds": 0.221604,
+          "scriptSeconds": 0.028229
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1376820,
+          "taskSeconds": 0.069204,
+          "scriptSeconds": 0.010367
+        }
+      ]
+    },
+    {
+      "elapsed": 30.012468875000003,
+      "rows": [
+        {
+          "hidden": true,
+          "liteIdle": false,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": false,
+          "heap": 824444,
+          "taskSeconds": 0.271996,
+          "scriptSeconds": 0.028229
+        },
+        {
+          "hidden": true,
+          "liteIdle": true,
+          "becameVisible": false,
+          "chat": true,
+          "posts": 100,
+          "lite": true,
+          "heap": 1015944,
+          "taskSeconds": 0.096889,
+          "scriptSeconds": 0.010367
+        }
+      ]
+    }
+  ],
+  "restored": [
+    {
+      "lite": false,
+      "restored": true
+    },
+    {
+      "lite": true,
+      "restored": true
+    }
+  ]
+}
